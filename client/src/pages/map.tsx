@@ -19,6 +19,7 @@ export default function MapPage() {
     query: string;
     response: string;
     relevantPropertyIds: number[];
+    coordinates?: { lat: number; lng: number };
   } | null>(null);
   const [filters, setFilters] = useState<PropertyFilter>({});
   const [filteredProperties, setFilteredProperties] = useState<Property[]>([]);
@@ -31,6 +32,7 @@ export default function MapPage() {
     query: string;
     response: string;
     relevantPropertyIds: number[];
+    coordinates?: { lat: number; lng: number };
   }) => {
     setAIResponse(response);
     
@@ -156,6 +158,7 @@ export default function MapPage() {
           properties={displayProperties}
           onPropertySelect={handlePropertySelect}
           highlightedProperties={aiResponse?.relevantPropertyIds || []}
+          centerCoords={aiResponse?.coordinates}
           zoomToFit={aiResponse?.relevantPropertyIds && aiResponse.relevantPropertyIds.length > 0}
         />
       </div>
