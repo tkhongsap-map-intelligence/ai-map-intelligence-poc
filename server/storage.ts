@@ -36,6 +36,51 @@ export class MemStorage implements IStorage {
   }
 
   private async initializeProperties() {
+    try {
+      // Load land deed data from JSON file
+      const fs = await import('fs/promises');
+      const path = await import('path');
+      
+      const jsonPath = path.join(process.cwd(), 'database', 'Tester_merged_land_deeds.json');
+      const jsonData = await fs.readFile(jsonPath, 'utf-8');
+      const landData = JSON.parse(jsonData);
+
+      landData.data.forEach((land: any, index: number) => {
+        // Parse coordinates
+        const coords = land["ค่าพิกัดแปลง"].split(', ');
+        const lat = parseFloat(coords[0]);
+        const lng = parseFloat(coords[1]);
+
+        const property: Property = {
+          id: index + 1,
+          landDeedNumber: land["เลขโฉนดที่ดิน"],
+          surveyPage: land["หน้าสำรวจ"],
+          landNumber: land["เลขที่ดิน"],
+          district: land["ระวาง"],
+          subDistrict: land["ตำบล"],
+          area: land["อำเภอ"],
+          province: land["จังหวัด"],
+          landArea: land["เนื้อที่"],
+          assessedPrice: land["ราคาประเมินที่ดิน"],
+          coordinates: land["ค่าพิกัดแปลง"],
+          lat: lat.toString(),
+          lng: lng.toString(),
+          sourceFile: land["source_file"]
+        };
+
+        this.properties.set(property.id, property);
+        this.currentPropertyId = Math.max(this.currentPropertyId, property.id);
+      });
+
+      console.log(`Loaded ${landData.data.length} land deed records`);
+    } catch (error) {
+      console.error('Error loading land deed data:', error);
+      // If file loading fails, keep the original demo data
+      this.loadDemoData();
+    }
+  }
+
+  private async loadDemoData() {
     const sathornProperties: InsertProperty[] = [
       // Premium Offices
       {
