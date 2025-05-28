@@ -1,4 +1,4 @@
-import { properties, aiQueries, type Property, type InsertProperty, type AIQuery, type InsertAIQuery } from "@shared/schema";
+import { Property, InsertProperty, AIQuery, InsertAIQuery } from "@shared/schema";
 
 export interface IStorage {
   // Property methods
@@ -12,6 +12,9 @@ export interface IStorage {
     areaMin?: number;
     areaMax?: number;
     nearBts?: string[];
+    provinces?: string[];
+    areas?: string[];
+    subDistricts?: string[];
   }): Promise<Property[]>;
   
   // AI Query methods
@@ -31,57 +34,20 @@ export class MemStorage implements IStorage {
     this.currentPropertyId = 1;
     this.currentQueryId = 1;
     
-    // Initialize with Sathorn district properties
+    // Initialize with real land deed data
     this.initializeProperties();
   }
 
   private async initializeProperties() {
-    try {
-      // Load land deed data from JSON file
-      const fs = await import('fs/promises');
-      const path = await import('path');
-      
-      const jsonPath = path.join(process.cwd(), 'database', 'Tester_merged_land_deeds.json');
-      const jsonData = await fs.readFile(jsonPath, 'utf-8');
-      const landData = JSON.parse(jsonData);
-
-      landData.data.forEach((land: any, index: number) => {
-        // Parse coordinates
-        const coords = land["ค่าพิกัดแปลง"].split(', ');
-        const lat = parseFloat(coords[0]);
-        const lng = parseFloat(coords[1]);
-
-        const property: Property = {
-          id: index + 1,
-          landDeedNumber: land["เลขโฉนดที่ดิน"],
-          surveyPage: land["หน้าสำรวจ"],
-          landNumber: land["เลขที่ดิน"],
-          district: land["ระวาง"],
-          subDistrict: land["ตำบล"],
-          area: land["อำเภอ"],
-          province: land["จังหวัด"],
-          landArea: land["เนื้อที่"],
-          assessedPrice: land["ราคาประเมินที่ดิน"],
-          coordinates: land["ค่าพิกัดแปลง"],
-          lat: lat.toString(),
-          lng: lng.toString(),
-          sourceFile: land["source_file"]
-        };
-
-        this.properties.set(property.id, property);
-        this.currentPropertyId = Math.max(this.currentPropertyId, property.id);
-      });
-
-      console.log(`Loaded ${landData.data.length} land deed records`);
-    } catch (error) {
-      console.error('Error loading land deed data:', error);
-      // If file loading fails, keep the original demo data
-      this.loadDemoData();
-    }
+    // Load original demo properties first
+    await this.loadDemoProperties();
+    
+    // Then add land deed data
+    await this.loadLandDeedData();
   }
 
-  private async loadDemoData() {
-    const sathornProperties: InsertProperty[] = [
+  private async loadDemoProperties() {
+    const demoProperties: InsertProperty[] = [
       // Premium Offices
       {
         name: "Empire Tower",
@@ -112,137 +78,21 @@ export class MemStorage implements IStorage {
         floors: 35
       },
       {
-        name: "Ocean Tower",
-        type: "office",
-        lat: "13.7201",
-        lng: "100.5356",
-        area: 4100,
-        pricePerSqm: 385000,
-        description: "Luxury office space with premium finishes and world-class amenities.",
-        address: "75 Ocean Tower, South Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Surasak",
-        btsDistance: 150,
-        yearBuilt: 2018,
-        floors: 42
-      },
-      {
-        name: "M.R. Kukrit Pramoj Heritage Home",
-        type: "office",
-        lat: "13.7180",
-        lng: "100.5301",
-        area: 2800,
-        pricePerSqm: 295000,
-        description: "Heritage office building with traditional Thai architecture and modern facilities.",
-        address: "19 Soi Phra Pinit, South Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 400,
-        yearBuilt: 1995,
-        floors: 25
-      },
-      {
-        name: "Silom Complex",
-        type: "office",
-        lat: "13.7250",
-        lng: "100.5370",
-        area: 6500,
-        pricePerSqm: 410000,
-        description: "Large commercial complex with integrated retail and office spaces.",
-        address: "191 Silom Road, Sathorn, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 100,
-        yearBuilt: 2020,
-        floors: 55
-      },
-
-      // Luxury Residential
-      {
-        name: "The Met Condo",
-        type: "residential",
-        lat: "13.7195",
-        lng: "100.5342",
-        area: 200,
-        pricePerSqm: 300000,
-        description: "Luxury condominium with river views and premium amenities including infinity pool and fitness center.",
-        address: "123 The Met, South Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 250,
-        yearBuilt: 2017,
-        floors: 40
-      },
-      {
-        name: "Sathorn Gardens",
-        type: "residential",
-        lat: "13.7208",
-        lng: "100.5315",
-        area: 180,
-        pricePerSqm: 275000,
-        description: "Garden view apartments with lush landscaping and family-friendly amenities.",
-        address: "45 Sathorn Gardens, North Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 350,
-        yearBuilt: 2015,
-        floors: 32
-      },
-      {
         name: "The River Condo",
         type: "residential",
-        lat: "13.7175",
-        lng: "100.5380",
-        area: 350,
-        pricePerSqm: 420000,
-        description: "Riverside luxury living with private balconies overlooking the Chao Phraya River.",
-        address: "88 River View Tower, Charoen Rat Road, Sathorn, Bangkok",
+        lat: "13.7308",
+        lng: "100.5138",
+        area: 120,
+        pricePerSqm: 180000,
+        description: "Luxury riverside condominium with stunning Chao Phraya River views.",
+        address: "The River, 340 Charoen Nakhon Road, Khlong San, Bangkok",
         nearestBts: "Saphan Taksin",
-        btsDistance: 180,
-        yearBuilt: 2019,
-        floors: 50
+        btsDistance: 800,
+        yearBuilt: 2020,
+        floors: 70
       },
       {
-        name: "Baan Sathorn",
-        type: "residential",
-        lat: "13.7230",
-        lng: "100.5290",
-        area: 150,
-        pricePerSqm: 260000,
-        description: "Compact urban living with modern design and convenient location.",
-        address: "67 Baan Sathorn, Pan Road, Sathorn, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 450,
-        yearBuilt: 2014,
-        floors: 28
-      },
-      {
-        name: "Noble House",
-        type: "residential",
-        lat: "13.7265",
-        lng: "100.5325",
-        area: 280,
-        pricePerSqm: 380000,
-        description: "Premium residential tower with concierge services and rooftop facilities.",
-        address: "156 Noble House, Silom Road, Sathorn, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 120,
-        yearBuilt: 2021,
-        floors: 45
-      },
-
-      // Fine Dining Restaurants
-      {
-        name: "The House on Sathorn",
-        type: "restaurant",
-        lat: "13.7225",
-        lng: "100.5325",
-        area: 320,
-        pricePerSqm: 420000,
-        description: "Fine dining establishment in a beautifully restored heritage building with contemporary cuisine.",
-        address: "106 The House on Sathorn, North Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 280,
-        yearBuilt: 2008,
-        floors: 2
-      },
-      {
-        name: "Blue Elephant",
+        name: "Blue Elephant Restaurant",
         type: "restaurant",
         lat: "13.7189",
         lng: "100.5361",
@@ -254,344 +104,105 @@ export class MemStorage implements IStorage {
         btsDistance: 200,
         yearBuilt: 1990,
         floors: 3
-      },
-      {
-        name: "Eat Me Restaurant",
-        type: "restaurant",
-        lat: "13.7155",
-        lng: "100.5341",
-        area: 180,
-        pricePerSqm: 450000,
-        description: "Contemporary dining with innovative fusion cuisine and artistic presentation.",
-        address: "1/6 Eat Me, Soi Pipat 2, Convent Road, Sathorn, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 400,
-        yearBuilt: 2012,
-        floors: 2
-      },
-      {
-        name: "Le Du",
-        type: "restaurant",
-        lat: "13.7203",
-        lng: "100.5333",
-        area: 160,
-        pricePerSqm: 475000,
-        description: "Michelin starred restaurant featuring modern Thai cuisine with seasonal ingredients.",
-        address: "399/3 Le Du, Silom 7, Silom Road, Sathorn, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 250,
-        yearBuilt: 2014,
-        floors: 1
-      },
-      {
-        name: "Gaggan Anand",
-        type: "restaurant",
-        lat: "13.7241",
-        lng: "100.5351",
-        area: 220,
-        pricePerSqm: 520000,
-        description: "Progressive Indian cuisine by renowned chef Gaggan Anand with innovative molecular gastronomy.",
-        address: "68/1 Gaggan, Soi Langsuan, Ploenchit Road, Sathorn, Bangkok",
-        nearestBts: "Chit Lom",
-        btsDistance: 300,
-        yearBuilt: 2017,
-        floors: 2
-      },
-
-      // Additional Premium Properties for Comprehensive Demo
-      {
-        name: "Central Embassy Tower",
-        type: "office",
-        lat: "13.7263",
-        lng: "100.5392",
-        area: 7200,
-        pricePerSqm: 495000,
-        description: "Ultra-premium Grade A+ office space in Bangkok's most prestigious business district with direct BTS access.",
-        address: "1031 Central Embassy, Ploenchit Road, Sathorn, Bangkok",
-        nearestBts: "Ploenchit",
-        btsDistance: 50,
-        yearBuilt: 2021,
-        floors: 65
-      },
-      {
-        name: "Park Ventures Ecoplex",
-        type: "office",
-        lat: "13.7234",
-        lng: "100.5345",
-        area: 4800,
-        pricePerSqm: 375000,
-        description: "LEED Gold certified green building with sustainable design and energy-efficient systems.",
-        address: "57 Park Ventures, Wireless Road, Sathorn, Bangkok",
-        nearestBts: "Ploenchit",
-        btsDistance: 180,
-        yearBuilt: 2019,
-        floors: 48
-      },
-      {
-        name: "Q House Sathorn",
-        type: "office",
-        lat: "13.7198",
-        lng: "100.5328",
-        area: 3600,
-        pricePerSqm: 340000,
-        description: "Modern corporate headquarters with flexible floor plates and advanced building management systems.",
-        address: "1 Q House, South Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 220,
-        yearBuilt: 2016,
-        floors: 38
-      },
-      {
-        name: "The Ritz-Carlton Residences",
-        type: "residential",
-        lat: "13.7272",
-        lng: "100.5388",
-        area: 485,
-        pricePerSqm: 650000,
-        description: "Ultra-luxury residential tower with Ritz-Carlton hotel services, private elevator access, and panoramic city views.",
-        address: "181 The Ritz-Carlton Residences, Wireless Road, Sathorn, Bangkok",
-        nearestBts: "Ploenchit",
-        btsDistance: 120,
-        yearBuilt: 2022,
-        floors: 73
-      },
-      {
-        name: "98 Wireless",
-        type: "residential",
-        lat: "13.7251",
-        lng: "100.5376",
-        area: 320,
-        pricePerSqm: 580000,
-        description: "Exclusive luxury condominium with concierge services, infinity pool, and private dining facilities.",
-        address: "98 Wireless Road, Sathorn, Bangkok",
-        nearestBts: "Ploenchit",
-        btsDistance: 200,
-        yearBuilt: 2020,
-        floors: 55
-      },
-      {
-        name: "The Diplomat Sathorn",
-        type: "residential",
-        lat: "13.7189",
-        lng: "100.5298",
-        area: 165,
-        pricePerSqm: 285000,
-        description: "Mid-rise luxury residence with tropical garden design and resort-style amenities.",
-        address: "23 The Diplomat, Sathorn Road, Sathorn, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 380,
-        yearBuilt: 2018,
-        floors: 25
-      },
-      {
-        name: "Sirocco Restaurant",
-        type: "restaurant",
-        lat: "13.7213",
-        lng: "100.5387",
-        area: 580,
-        pricePerSqm: 485000,
-        description: "World-famous rooftop restaurant with spectacular city views, featured in The Hangover Part II.",
-        address: "1055 Sirocco, State Tower, Silom Road, Sathorn, Bangkok",
-        nearestBts: "Saphan Taksin",
-        btsDistance: 150,
-        yearBuilt: 2003,
-        floors: 1
-      },
-      {
-        name: "Vertigo and Moon Bar",
-        type: "restaurant",
-        lat: "13.7224",
-        lng: "100.5398",
-        area: 420,
-        pricePerSqm: 510000,
-        description: "Open-air rooftop dining experience on the 61st floor with 360-degree panoramic views of Bangkok.",
-        address: "21/100 Vertigo, Banyan Tree Hotel, South Sathorn Road, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 180,
-        yearBuilt: 2008,
-        floors: 1
-      },
-      {
-        name: "Scarlett Wine Bar",
-        type: "restaurant",
-        lat: "13.7196",
-        lng: "100.5349",
-        area: 280,
-        pricePerSqm: 445000,
-        description: "Sophisticated wine bar and restaurant on the 37th floor with curated wine selection and French cuisine.",
-        address: "33/F Scarlett, Pullman Bangkok Hotel G, Silom Road, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 250,
-        yearBuilt: 2012,
-        floors: 1
-      },
-      {
-        name: "Breeze Restaurant",
-        type: "restaurant",
-        lat: "13.7205",
-        lng: "100.5371",
-        area: 365,
-        pricePerSqm: 465000,
-        description: "Contemporary Asian cuisine in an elegant setting with Chao Phraya River views and innovative cocktails.",
-        address: "52/F Breeze, State Tower, Silom Road, Sathorn, Bangkok",
-        nearestBts: "Saphan Taksin",
-        btsDistance: 160,
-        yearBuilt: 2005,
-        floors: 1
       }
     ];
 
-    // Silom Area Properties - Financial Heart of Bangkok
-    const silomProperties = [
-      {
-        name: "Silom Complex",
-        type: "office",
-        lat: "13.7245",
-        lng: "100.5345",
-        area: 8500,
-        pricePerSqm: 420000,
-        description: "Premium office complex in the heart of Silom business district with cutting-edge facilities and financial sector proximity.",
-        address: "191 Silom Road, Bang Rak, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 200,
-        yearBuilt: 2018,
-        floors: 35
-      },
-      {
-        name: "Dusit Thani Office Tower",
-        type: "office",
-        lat: "13.7208",
-        lng: "100.5328",
-        area: 12000,
-        pricePerSqm: 480000,
-        description: "Iconic luxury office tower at Silom-Rama IV intersection, premium business address with international corporations.",
-        address: "946 Rama IV Road, Silom, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 150,
-        yearBuilt: 2019,
-        floors: 40
-      },
-      {
-        name: "CP Tower",
-        type: "office",
-        lat: "13.7218",
-        lng: "100.5342",
-        area: 9800,
-        pricePerSqm: 390000,
-        description: "Prestigious office tower housing major corporations in Silom financial district with excellent infrastructure.",
-        address: "313 Silom Road, Bang Rak, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 300,
-        yearBuilt: 2016,
-        floors: 32
-      },
-      {
-        name: "BTS Sala Daeng Office",
-        type: "office",
-        lat: "13.7252",
-        lng: "100.5338",
-        area: 7200,
-        pricePerSqm: 350000,
-        description: "Modern office space directly connected to BTS Sala Daeng station with seamless transportation access.",
-        address: "Silom Road, Sala Daeng Junction, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 50,
-        yearBuilt: 2020,
-        floors: 28
-      },
-      {
-        name: "Thaniya Plaza Residences",
-        type: "residential",
-        lat: "13.7235",
-        lng: "100.5348",
-        area: 180,
-        pricePerSqm: 520000,
-        description: "Luxury high-rise condominiums in prestigious Thaniya area with stunning city views and premium amenities.",
-        address: "52 Thaniya Road, Silom, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 180,
-        yearBuilt: 2021,
-        floors: 45
-      },
-      {
-        name: "Silom Suites",
-        type: "residential",
-        lat: "13.7228",
-        lng: "100.5355",
-        area: 220,
-        pricePerSqm: 480000,
-        description: "Elegant residential tower offering premium living in Silom business district with world-class facilities.",
-        address: "77 Silom Road, Bang Rak, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 250,
-        yearBuilt: 2019,
-        floors: 38
-      },
-      {
-        name: "Patpong Entertainment Complex",
-        type: "restaurant",
-        lat: "13.7241",
-        lng: "100.5351",
-        area: 800,
-        pricePerSqm: 280000,
-        description: "Historic entertainment and dining complex in famous Patpong district with vibrant nightlife and international cuisine.",
-        address: "Patpong Road, Silom, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 120,
-        yearBuilt: 2017,
-        floors: 8
-      },
-      {
-        name: "Silom Village Restaurant",
-        type: "restaurant",
-        lat: "13.7220",
-        lng: "100.5360",
-        area: 450,
-        pricePerSqm: 320000,
-        description: "Upscale dining establishment serving authentic Thai cuisine in traditional cultural village setting.",
-        address: "286 Silom Road, Bang Rak, Bangkok",
-        nearestBts: "Chong Nonsi",
-        btsDistance: 200,
-        yearBuilt: 2018,
-        floors: 4
-      },
-      {
-        name: "Robinson Bang Rak Food Court",
-        type: "restaurant",
-        lat: "13.7255",
-        lng: "100.5332",
-        area: 1200,
-        pricePerSqm: 250000,
-        description: "Large food court and retail dining complex serving diverse international cuisine with shopping integration.",
-        address: "259 Silom Road, Bang Rak, Bangkok",
-        nearestBts: "Sala Daeng",
-        btsDistance: 100,
-        yearBuilt: 2020,
-        floors: 6
-      },
-      {
-        name: "State Tower Sky Restaurant",
-        type: "restaurant",
-        lat: "13.7198",
-        lng: "100.5315",
-        area: 600,
-        pricePerSqm: 450000,
-        description: "World-renowned rooftop dining venue with panoramic Bangkok views from iconic State Tower dome.",
-        address: "1055 Silom Road, Bang Rak, Bangkok",
-        nearestBts: "Saphan Taksin",
-        btsDistance: 400,
-        yearBuilt: 2021,
-        floors: 1
-      }
-    ];
+    demoProperties.forEach((insertProperty) => {
+      const id = this.currentPropertyId++;
+      const property: Property = { 
+        ...insertProperty, 
+        id,
+        nearestBts: insertProperty.nearestBts || null,
+        btsDistance: insertProperty.btsDistance || null,
+        yearBuilt: insertProperty.yearBuilt || null,
+        floors: insertProperty.floors || null,
+        landDeedNumber: null,
+        surveyPage: null,
+        landNumber: null,
+        district: null,
+        subDistrict: null,
+        province: null,
+        landArea: null,
+        assessedPrice: null,
+        coordinates: null,
+        sourceFile: null
+      };
+      this.properties.set(id, property);
+    });
 
-    // Initialize both Sathorn and Silom properties
-    for (const property of sathornProperties) {
-      await this.createProperty(property);
-    }
-    
-    for (const property of silomProperties) {
-      await this.createProperty(property);
+    console.log(`Loaded ${demoProperties.length} demo properties`);
+  }
+
+  private async loadLandDeedData() {
+    try {
+      // Load land deed data from JSON file
+      const fs = await import('fs/promises');
+      const path = await import('path');
+      
+      const jsonPath = path.join(process.cwd(), 'database', 'Tester_merged_land_deeds.json');
+      const jsonData = await fs.readFile(jsonPath, 'utf-8');
+      const landData = JSON.parse(jsonData);
+
+      landData.data.forEach((land: any) => {
+        // Parse coordinates
+        const coords = land["ค่าพิกัดแปลง"].split(', ');
+        const lat = parseFloat(coords[0]);
+        const lng = parseFloat(coords[1]);
+
+        // Extract area from land area text (rough estimation for now)
+        const landAreaText = land["เนื้อที่"];
+        let estimatedArea = 400; // Default area in square meters
+        
+        // Try to extract area from text (simple parsing)
+        const areaMatch = landAreaText.match(/(\d+(\.\d+)?)\s*ตารางวา/);
+        if (areaMatch) {
+          estimatedArea = Math.round(parseFloat(areaMatch[1]) * 4); // Convert to square meters (rough)
+        }
+
+        // Extract price estimation
+        const priceText = land["ราคาประเมินที่ดิน"];
+        let estimatedPricePerSqm = 50000; // Default price per sqm
+        
+        const priceMatch = priceText.match(/(\d{1,3}(,\d{3})*)\s*บาทต่อตารางวา/);
+        if (priceMatch) {
+          const pricePerTarangwa = parseInt(priceMatch[1].replace(/,/g, ''));
+          estimatedPricePerSqm = Math.round(pricePerTarangwa / 4); // Convert to per square meter
+        }
+
+        const id = this.currentPropertyId++;
+        const property: Property = {
+          id,
+          name: `ที่ดิน ${land["เลขโฉนดที่ดิน"]} - ${land["ตำบล"]}, ${land["อำเภอ"]}`,
+          type: "land_deed",
+          lat: lat.toString(),
+          lng: lng.toString(),
+          area: estimatedArea,
+          pricePerSqm: estimatedPricePerSqm,
+          description: `ที่ดินเลขโฉนด ${land["เลขโฉนดที่ดิน"]} ตั้งอยู่ที่ตำบล${land["ตำบล"]} อำเภอ${land["อำเภอ"]} จังหวัด${land["จังหวัด"]} เนื้อที่ ${land["เนื้อที่"]} ราคาประเมิน ${land["ราคาประเมินที่ดิน"]}`,
+          address: `${land["ตำบล"]}, ${land["อำเภอ"]}, ${land["จังหวัด"]}`,
+          nearestBts: null,
+          btsDistance: null,
+          yearBuilt: null,
+          floors: null,
+          // Land deed specific fields
+          landDeedNumber: land["เลขโฉนดที่ดิน"],
+          surveyPage: land["หน้าสำรวจ"],
+          landNumber: land["เลขที่ดิน"],
+          district: land["ระวาง"],
+          subDistrict: land["ตำบล"],
+          province: land["จังหวัด"],
+          landArea: land["เนื้อที่"],
+          assessedPrice: land["ราคาประเมินที่ดิน"],
+          coordinates: land["ค่าพิกัดแปลง"],
+          sourceFile: land["source_file"]
+        };
+
+        this.properties.set(id, property);
+      });
+
+      console.log(`Loaded ${landData.data.length} land deed records`);
+    } catch (error) {
+      console.error('Error loading land deed data:', error);
     }
   }
 
@@ -617,6 +228,9 @@ export class MemStorage implements IStorage {
     areaMin?: number;
     areaMax?: number;
     nearBts?: string[];
+    provinces?: string[];
+    areas?: string[];
+    subDistricts?: string[];
   }): Promise<Property[]> {
     let filteredProperties = Array.from(this.properties.values());
 
@@ -646,12 +260,37 @@ export class MemStorage implements IStorage {
       );
     }
 
+    // Land deed specific filters
+    if (filter.provinces && filter.provinces.length > 0) {
+      filteredProperties = filteredProperties.filter(p => 
+        p.province && filter.provinces!.includes(p.province)
+      );
+    }
+
+    if (filter.areas && filter.areas.length > 0) {
+      filteredProperties = filteredProperties.filter(p => 
+        p.type === "land_deed" && p.subDistrict && filter.areas!.some(area => 
+          p.address.includes(area)
+        )
+      );
+    }
+
+    if (filter.subDistricts && filter.subDistricts.length > 0) {
+      filteredProperties = filteredProperties.filter(p => 
+        p.subDistrict && filter.subDistricts!.includes(p.subDistrict)
+      );
+    }
+
     return filteredProperties;
   }
 
   async createAIQuery(insertQuery: InsertAIQuery): Promise<AIQuery> {
     const id = this.currentQueryId++;
-    const query: AIQuery = { ...insertQuery, id };
+    const query: AIQuery = { 
+      ...insertQuery, 
+      id,
+      propertyIds: insertQuery.propertyIds || null
+    };
     this.aiQueries.set(id, query);
     return query;
   }

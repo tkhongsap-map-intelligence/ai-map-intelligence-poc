@@ -1,21 +1,31 @@
-import { pgTable, text, serial, integer, decimal, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, decimal, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const properties = pgTable("properties", {
   id: serial("id").primaryKey(),
-  landDeedNumber: text("land_deed_number").notNull(), // เลขโฉนดที่ดิน
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'office', 'residential', 'restaurant', 'land_deed'
+  lat: decimal("lat", { precision: 10, scale: 8 }).notNull(),
+  lng: decimal("lng", { precision: 11, scale: 8 }).notNull(),
+  area: integer("area").notNull(), // in square meters
+  pricePerSqm: integer("price_per_sqm").notNull(), // in THB
+  description: text("description").notNull(),
+  address: text("address").notNull(),
+  nearestBts: text("nearest_bts"),
+  btsDistance: integer("bts_distance"), // in meters
+  yearBuilt: integer("year_built"),
+  floors: integer("floors"),
+  // Land deed specific fields
+  landDeedNumber: text("land_deed_number"), // เลขโฉนดที่ดิน
   surveyPage: text("survey_page"), // หน้าสำรวจ
   landNumber: text("land_number"), // เลขที่ดิน
   district: text("district"), // ระวาง
   subDistrict: text("sub_district"), // ตำบล
-  area: text("area_text"), // อำเภอ
   province: text("province"), // จังหวัด
   landArea: text("land_area"), // เนื้อที่
   assessedPrice: text("assessed_price"), // ราคาประเมินที่ดิน
-  coordinates: text("coordinates").notNull(), // ค่าพิกัดแปลง
-  lat: decimal("lat", { precision: 10, scale: 8 }).notNull(),
-  lng: decimal("lng", { precision: 11, scale: 8 }).notNull(),
+  coordinates: text("coordinates"), // ค่าพิกัดแปลง
   sourceFile: text("source_file"), // source_file
 });
 
@@ -41,11 +51,16 @@ export type AIQuery = typeof aiQueries.$inferSelect;
 
 // Filter schemas
 export const propertyFilterSchema = z.object({
+  types: z.array(z.enum(["office", "residential", "restaurant", "land_deed"])).optional(),
+  priceMin: z.number().optional(),
+  priceMax: z.number().optional(),
+  areaMin: z.number().optional(),
+  areaMax: z.number().optional(),
+  nearBts: z.array(z.string()).optional(),
+  // Land deed specific filters
   provinces: z.array(z.string()).optional(),
   areas: z.array(z.string()).optional(), // อำเภอ
   subDistricts: z.array(z.string()).optional(), // ตำบล
-  priceRange: z.string().optional(),
-  landAreaRange: z.string().optional(),
 });
 
 export type PropertyFilter = z.infer<typeof propertyFilterSchema>;
