@@ -201,16 +201,16 @@ export class MemStorage implements IStorage {
           yearBuilt: null,
           floors: null,
           // Land deed specific fields
-          landDeedNumber: land["เลขโฉนดที่ดิน"],
-          surveyPage: land["หน้าสำรวจ"],
-          landNumber: land["เลขที่ดิน"],
-          district: land["ระวาง"],
-          subDistrict: land["ตำบล"],
-          province: land["จังหวัด"],
-          landArea: land["เนื้อที่"],
-          assessedPrice: land["ราคาประเมินที่ดิน"],
-          coordinates: land["ค่าพิกัดแปลง"],
-          sourceFile: land["source_file"]
+          landDeedNumber: land["เลขโฉนดที่ดิน"] || null,
+          surveyPage: land["หน้าสำรวจ"] || null,
+          landNumber: land["เลขที่ดิน"] || null,
+          district: land["ระวาง"] || null,
+          subDistrict: land["ตำบล"] || null,
+          province: land["จังหวัด"] || null,
+          landArea: land["เนื้อที่"] || null,
+          assessedPrice: land["ราคาประเมินที่ดิน"] || null,
+          coordinates: land["ค่าพิกัดแปลง"] || null,
+          sourceFile: land["source_file"] || null
         };
 
         this.properties.set(id, property);
