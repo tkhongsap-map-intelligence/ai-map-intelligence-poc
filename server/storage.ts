@@ -139,15 +139,31 @@ export class MemStorage implements IStorage {
       const fs = await import('fs/promises');
       const path = await import('path');
       
-      const jsonPath = path.join(process.cwd(), 'database', 'Tester_merged_land_deeds.json');
+      const jsonPath = path.join(process.cwd(), 'database', 'merged_land_deeds.json');
       const jsonData = await fs.readFile(jsonPath, 'utf-8');
       const landData = JSON.parse(jsonData);
 
       landData.data.forEach((land: any) => {
-        // Parse coordinates
-        const coords = land["ค่าพิกัดแปลง"].split(', ');
+        // Skip records without valid coordinates
+        if (!land["ค่าพิกัดแปลง"] || land["ค่าพิกัดแปลง"] === "None") {
+          return;
+        }
+
+        // Parse coordinates - handle different formats
+        const coordsText = land["ค่าพิกัดแปลง"].trim();
+        const coords = coordsText.split(/[,\s]+/).filter(Boolean);
+        
+        if (coords.length < 2) {
+          return;
+        }
+
         const lat = parseFloat(coords[0]);
         const lng = parseFloat(coords[1]);
+
+        // Validate coordinates are in Thailand's general area
+        if (isNaN(lat) || isNaN(lng) || lat < 5.0 || lat > 21.0 || lng < 97.0 || lng > 106.0) {
+          return;
+        }
 
         // Extract area from land area text (rough estimation for now)
         const landAreaText = land["เนื้อที่"];

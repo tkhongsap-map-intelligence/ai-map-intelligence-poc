@@ -1,7 +1,7 @@
 import L from "leaflet";
 
 interface PropertyMarkerProps {
-  type: "office" | "residential" | "restaurant";
+  type: "office" | "residential" | "restaurant" | "land_deed";
   highlighted?: boolean;
 }
 
