@@ -10,7 +10,7 @@ interface LocationQueryBarProps {
     lat: number;
     lng: number;
     name?: string;
-  };
+  } | null;
   onAIResponse: (response: {
     query: string;
     response: string;
