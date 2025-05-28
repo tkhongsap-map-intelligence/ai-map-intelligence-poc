@@ -166,11 +166,11 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
                   scrollbarColor: '#cbd5e1 #f1f5f9'
                 }}
               >
-                <ReactMarkdown 
-                  className="prose prose-sm max-w-none prose-headings:text-gray-800 prose-strong:text-gray-900 prose-p:text-gray-700"
-                >
-                  {response}
-                </ReactMarkdown>
+                <div className="prose prose-sm max-w-none prose-headings:text-gray-800 prose-strong:text-gray-900 prose-p:text-gray-700">
+                  <ReactMarkdown>
+                    {response}
+                  </ReactMarkdown>
+                </div>
               </div>
             </div>
 
