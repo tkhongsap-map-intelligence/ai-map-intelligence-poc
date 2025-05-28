@@ -193,7 +193,7 @@ export default function SearchBar({ onAIResponse }: SearchBarProps) {
         <Search className="text-gray-400 ml-4 mr-3 h-5 w-5" />
         <Input
           type="text"
-          placeholder="Ask me anything about Sathorn properties..."
+          placeholder="Ask anything with AI..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyPress={handleKeyPress}
