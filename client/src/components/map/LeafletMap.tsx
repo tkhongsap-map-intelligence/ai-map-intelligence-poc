@@ -8,12 +8,16 @@ interface LeafletMapProps {
   properties: Property[];
   onPropertySelect: (property: Property) => void;
   highlightedProperties?: number[];
+  centerCoords?: { lat: number; lng: number };
+  zoomToFit?: boolean;
 }
 
 export default function LeafletMap({ 
   properties, 
   onPropertySelect, 
-  highlightedProperties = [] 
+  highlightedProperties = [],
+  centerCoords,
+  zoomToFit = false
 }: LeafletMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -115,6 +119,41 @@ export default function LeafletMap({
       }
     });
   }, [highlightedProperties, properties]);
+
+  // Handle map centering and zooming based on search results
+  useEffect(() => {
+    if (!mapInstanceRef.current) return;
+
+    const map = mapInstanceRef.current;
+
+    // If specific coordinates are provided, center on them
+    if (centerCoords) {
+      map.setView([centerCoords.lat, centerCoords.lng], 16);
+      return;
+    }
+
+    // If we should zoom to fit highlighted properties
+    if (zoomToFit && highlightedProperties.length > 0) {
+      const highlightedPropertyList = properties.filter(p => 
+        highlightedProperties.includes(p.id)
+      );
+
+      if (highlightedPropertyList.length > 0) {
+        const bounds = L.latLngBounds(
+          highlightedPropertyList.map(p => [parseFloat(p.lat), parseFloat(p.lng)])
+        );
+
+        // If only one property, center with appropriate zoom
+        if (highlightedPropertyList.length === 1) {
+          const property = highlightedPropertyList[0];
+          map.setView([parseFloat(property.lat), parseFloat(property.lng)], 17);
+        } else {
+          // If multiple properties, fit bounds with padding
+          map.fitBounds(bounds, { padding: [20, 20] });
+        }
+      }
+    }
+  }, [centerCoords, zoomToFit, highlightedProperties, properties]);
 
   return (
     <div 

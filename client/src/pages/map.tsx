@@ -156,6 +156,7 @@ export default function MapPage() {
           properties={displayProperties}
           onPropertySelect={handlePropertySelect}
           highlightedProperties={aiResponse?.relevantPropertyIds || []}
+          zoomToFit={aiResponse?.relevantPropertyIds && aiResponse.relevantPropertyIds.length > 0}
         />
       </div>
 

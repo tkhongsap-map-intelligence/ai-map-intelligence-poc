@@ -10,6 +10,7 @@ interface SearchBarProps {
     query: string;
     response: string;
     relevantPropertyIds: number[];
+    coordinates?: { lat: number; lng: number };
   }) => void;
 }
 
@@ -68,6 +69,21 @@ export default function SearchBar({ onAIResponse }: SearchBarProps) {
       return;
     }
 
+    // Check if query contains coordinates (lat, lng format)
+    const coordRegex = /(\d+\.?\d*),?\s*(\d+\.?\d*)/;
+    const coordMatch = query.trim().match(coordRegex);
+    let coordinates: { lat: number; lng: number } | undefined;
+
+    if (coordMatch) {
+      const lat = parseFloat(coordMatch[1]);
+      const lng = parseFloat(coordMatch[2]);
+      
+      // Validate coordinates for Bangkok area
+      if (lat >= 13.5 && lat <= 14.0 && lng >= 100.3 && lng <= 100.9) {
+        coordinates = { lat, lng };
+      }
+    }
+
     searchAI(
       { query: query.trim() },
       {
@@ -75,7 +91,8 @@ export default function SearchBar({ onAIResponse }: SearchBarProps) {
           onAIResponse({
             query: query.trim(),
             response: data.response,
-            relevantPropertyIds: data.relevantPropertyIds || []
+            relevantPropertyIds: data.relevantPropertyIds || [],
+            coordinates
           });
           toast({
             title: "Search Complete",
