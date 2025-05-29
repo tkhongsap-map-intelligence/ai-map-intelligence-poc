@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { MapPin, Building2, Home, Utensils, Calendar, Layers, Navigation } from "lucide-react";
+import { MapPin, Building2, Home, Utensils, Calendar, Layers, Navigation, FileText, MapPinned, Hash } from "lucide-react";
 import type { Property } from "@shared/schema";
 
 interface PropertyModalProps {
@@ -19,6 +19,8 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
         return <Home className="h-5 w-5" />;
       case "restaurant":
         return <Utensils className="h-5 w-5" />;
+      case "land_deed":
+        return <FileText className="h-5 w-5" />;
       default:
         return <Building2 className="h-5 w-5" />;
     }
@@ -32,6 +34,8 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
         return "bg-residential text-white";
       case "restaurant":
         return "bg-restaurant text-white";
+      case "land_deed":
+        return "bg-amber-500 text-white";
       default:
         return "bg-gray-500 text-white";
     }
@@ -80,34 +84,83 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <h3 className="font-medium text-gray-800 mb-3 flex items-center space-x-2">
-                <Building2 className="h-4 w-4" />
-                <span>Property Details</span>
+                {property.type === 'land_deed' ? <FileText className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
+                <span>{property.type === 'land_deed' ? 'รายละเอียดที่ดิน' : 'Property Details'}</span>
               </h3>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Area:</span>
-                  <span className="font-medium">{property.area.toLocaleString()} sqm</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Price/SQM:</span>
-                  <span className="font-medium text-secondary">
-                    ₿{property.pricePerSqm.toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Total Value:</span>
-                  <span className="font-medium text-primary">
-                    ₿{totalValue.toLocaleString()}
-                  </span>
-                </div>
-                {property.floors && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 flex items-center space-x-1">
-                      <Layers className="h-3 w-3" />
-                      <span>Floors:</span>
-                    </span>
-                    <span className="font-medium">{property.floors}</span>
-                  </div>
+                {property.type === 'land_deed' ? (
+                  <>
+                    {property.landDeedNumber && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 flex items-center space-x-1">
+                          <Hash className="h-3 w-3" />
+                          <span>เลขโฉนดที่ดิน:</span>
+                        </span>
+                        <span className="font-medium">{property.landDeedNumber}</span>
+                      </div>
+                    )}
+                    {property.landArea && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">เนื้อที่:</span>
+                        <span className="font-medium">{property.landArea}</span>
+                      </div>
+                    )}
+                    {property.coordinates && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 flex items-center space-x-1">
+                          <MapPinned className="h-3 w-3" />
+                          <span>พิกัด:</span>
+                        </span>
+                        <span className="font-medium font-mono text-xs">{property.coordinates}</span>
+                      </div>
+                    )}
+                    {property.assessedPrice && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">ราคาประเมิน:</span>
+                        <span className="font-medium text-primary">{property.assessedPrice}</span>
+                      </div>
+                    )}
+                    {property.surveyPage && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">หน้าสำรวจ:</span>
+                        <span className="font-medium">{property.surveyPage}</span>
+                      </div>
+                    )}
+                    {property.landNumber && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">เลขที่ดิน:</span>
+                        <span className="font-medium">{property.landNumber}</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Area:</span>
+                      <span className="font-medium">{property.area.toLocaleString()} sqm</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Price/SQM:</span>
+                      <span className="font-medium text-secondary">
+                        ₿{property.pricePerSqm.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Total Value:</span>
+                      <span className="font-medium text-primary">
+                        ₿{totalValue.toLocaleString()}
+                      </span>
+                    </div>
+                    {property.floors && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 flex items-center space-x-1">
+                          <Layers className="h-3 w-3" />
+                          <span>Floors:</span>
+                        </span>
+                        <span className="font-medium">{property.floors}</span>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -115,33 +168,62 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
             <div>
               <h3 className="font-medium text-gray-800 mb-3 flex items-center space-x-2">
                 <MapPin className="h-4 w-4" />
-                <span>Location Info</span>
+                <span>{property.type === 'land_deed' ? 'ข้อมูลที่ตั้ง' : 'Location Info'}</span>
               </h3>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">District:</span>
-                  <span className="font-medium">Sathorn</span>
-                </div>
-                {property.nearestBts && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 flex items-center space-x-1">
-                      <Navigation className="h-3 w-3" />
-                      <span>Nearest BTS:</span>
-                    </span>
-                    <span className="font-medium">
-                      {property.nearestBts}
-                      {property.btsDistance && ` (${property.btsDistance}m)`}
-                    </span>
-                  </div>
-                )}
-                {property.yearBuilt && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600 flex items-center space-x-1">
-                      <Calendar className="h-3 w-3" />
-                      <span>Year Built:</span>
-                    </span>
-                    <span className="font-medium">{property.yearBuilt}</span>
-                  </div>
+                {property.type === 'land_deed' ? (
+                  <>
+                    {property.province && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">จังหวัด:</span>
+                        <span className="font-medium">{property.province}</span>
+                      </div>
+                    )}
+                    {property.subDistrict && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">ตำบล:</span>
+                        <span className="font-medium">{property.subDistrict}</span>
+                      </div>
+                    )}
+                    {property.district && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">ระวาง:</span>
+                        <span className="font-medium">{property.district}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">พิกัด (Lat, Lng):</span>
+                      <span className="font-medium font-mono text-xs">{property.lat}, {property.lng}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">District:</span>
+                      <span className="font-medium">Sathorn</span>
+                    </div>
+                    {property.nearestBts && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 flex items-center space-x-1">
+                          <Navigation className="h-3 w-3" />
+                          <span>Nearest BTS:</span>
+                        </span>
+                        <span className="font-medium">
+                          {property.nearestBts}
+                          {property.btsDistance && ` (${property.btsDistance}m)`}
+                        </span>
+                      </div>
+                    )}
+                    {property.yearBuilt && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600 flex items-center space-x-1">
+                          <Calendar className="h-3 w-3" />
+                          <span>Year Built:</span>
+                        </span>
+                        <span className="font-medium">{property.yearBuilt}</span>
+                      </div>
+                    )}
+                  </>
                 )}
                 <div className="text-xs text-gray-500 pt-1">
                   {property.address}
