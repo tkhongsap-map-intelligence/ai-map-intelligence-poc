@@ -236,20 +236,73 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
 
           {/* Property Description */}
           <div>
-            <h3 className="font-medium text-gray-800 mb-3">Description</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {property.description}
-            </p>
+            <h3 className="font-medium text-gray-800 mb-3">
+              {property.type === 'land_deed' ? 'รายละเอียดเพิ่มเติม' : 'Description'}
+            </h3>
+            {property.type === 'land_deed' ? (
+              <div className="space-y-2 text-sm text-gray-600">
+                <ul className="list-disc list-inside space-y-1">
+                  {property.landDeedNumber && (
+                    <li><strong>เลขโฉนดที่ดิน:</strong> {property.landDeedNumber}</li>
+                  )}
+                  {property.coordinates && (
+                    <li><strong>พิกัดแปลง:</strong> {property.coordinates}</li>
+                  )}
+                  {property.landArea && (
+                    <li><strong>เนื้อที่:</strong> {property.landArea}</li>
+                  )}
+                  {property.assessedPrice && (
+                    <li><strong>ราคาประเมิน:</strong> {property.assessedPrice}</li>
+                  )}
+                  {property.district && (
+                    <li><strong>ระวาง:</strong> {property.district}</li>
+                  )}
+                  {property.surveyPage && (
+                    <li><strong>หน้าสำรวจ:</strong> {property.surveyPage}</li>
+                  )}
+                  {property.landNumber && (
+                    <li><strong>เลขที่ดิน:</strong> {property.landNumber}</li>
+                  )}
+                  {property.sourceFile && (
+                    <li><strong>แหล่งข้อมูล:</strong> {property.sourceFile}</li>
+                  )}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {property.description}
+              </p>
+            )}
           </div>
 
           {/* Action Buttons */}
           <div className="flex space-x-3 pt-4">
-            <Button className="flex-1 bg-primary text-white hover:bg-blue-700 transition-colors">
+            <Button 
+              onClick={() => {
+                // สำหรับแสดงรายละเอียดเต็ม
+                const detailsText = property.type === 'land_deed' 
+                  ? `ข้อมูลที่ดิน: ${property.name}\n\nรายละเอียด:\n• เลขโฉนดที่ดิน: ${property.landDeedNumber || 'ไม่ระบุ'}\n• พิกัดแปลง: ${property.coordinates || 'ไม่ระบุ'}\n• เนื้อที่: ${property.landArea || 'ไม่ระบุ'}\n• ราคาประเมิน: ${property.assessedPrice || 'ไม่ระบุ'}\n• จังหวัด: ${property.province || 'ไม่ระบุ'}\n• ตำบล: ${property.subDistrict || 'ไม่ระบุ'}\n• ระวาง: ${property.district || 'ไม่ระบุ'}\n• หน้าสำรวจ: ${property.surveyPage || 'ไม่ระบุ'}\n• เลขที่ดิน: ${property.landNumber || 'ไม่ระบุ'}\n• ละติจูด: ${property.lat}\n• ลองติจูด: ${property.lng}\n• แหล่งข้อมูล: ${property.sourceFile || 'ไม่ระบุ'}`
+                  : `Property: ${property.name}\n\nDetails:\n• Area: ${property.area} sqm\n• Price per SQM: ฿${property.pricePerSqm.toLocaleString()}\n• Total Value: ฿${(property.area * property.pricePerSqm).toLocaleString()}\n• Address: ${property.address}\n• Description: ${property.description}`;
+                
+                navigator.clipboard.writeText(detailsText).then(() => {
+                  alert('รายละเอียดถูกคัดลอกไปยังคลิปบอร์ดแล้ว');
+                }).catch(() => {
+                  // แสดงรายละเอียดในหน้าต่างใหม่หากคัดลอกไม่ได้
+                  const newWindow = window.open('', '_blank');
+                  newWindow?.document.write(`<pre style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6;">${detailsText}</pre>`);
+                });
+              }}
+              className="flex-1 bg-primary text-white hover:bg-blue-700 transition-colors"
+            >
               View Full Details
             </Button>
             <Button 
               variant="outline" 
               className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+              onClick={() => {
+                // เพิ่มเข้ารายการเปรียบเทียบ (ฟีเจอร์สำหรับในอนาคต)
+                alert('ฟีเจอร์เปรียบเทียบจะพัฒนาในขั้นตอนถัดไป');
+              }}
             >
               Add to Compare
             </Button>

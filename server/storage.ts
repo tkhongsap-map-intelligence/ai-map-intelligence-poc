@@ -143,12 +143,14 @@ export class MemStorage implements IStorage {
       const jsonData = await fs.readFile(jsonPath, 'utf-8');
       const landData = JSON.parse(jsonData);
 
-      landData.data.forEach((land: any) => {
-        // Skip records without valid coordinates
-        if (!land["ค่าพิกัดแปลง"] || land["ค่าพิกัดแปลง"] === "None") {
-          return;
-        }
-
+      // โหลดเฉพาะข้อมูลที่ดินที่มีพิกัดถูกต้อง และจำกัดจำนวนเพื่อปรับปรุงประสิทธิภาพ
+      const validLandData = landData.data.filter((land: any) => {
+        return land["ค่าพิกัดแปลง"] && land["ค่าพิกัดแปลง"] !== "None";
+      }).slice(0, 500); // จำกัดที่ 500 รายการสำหรับการโหลดเริ่มต้น
+      
+      console.log(`Processing ${validLandData.length} land records with valid coordinates...`);
+      
+      validLandData.forEach((land: any) => {
         // Parse coordinates - handle different formats
         const coordsText = land["ค่าพิกัดแปลง"].trim();
         const coords = coordsText.split(/[,\s]+/).filter(Boolean);
