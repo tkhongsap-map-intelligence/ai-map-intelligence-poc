@@ -253,7 +253,8 @@ export default function PropertySidebar({
                 <Input
                   id="priceMin"
                   type="number"
-                  placeholder="200,000"
+                  placeholder="0"
+                  min="0"
                   value={localFilters.priceMin || ""}
                   onChange={(e) => updateFilter('priceMin', e.target.value ? Number(e.target.value) : undefined)}
                   className="h-8 text-sm"
@@ -288,7 +289,8 @@ export default function PropertySidebar({
                 <Input
                   id="areaMin"
                   type="number"
-                  placeholder="100"
+                  placeholder="0"
+                  min="0"
                   value={localFilters.areaMin || ""}
                   onChange={(e) => updateFilter('areaMin', e.target.value ? Number(e.target.value) : undefined)}
                   className="h-8 text-sm"
