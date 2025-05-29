@@ -78,6 +78,26 @@ export default function MapPage() {
       );
     }
     
+    // กรองตามจังหวัด
+    if (newFilters.provinces && newFilters.provinces.length > 0) {
+      filtered = filtered.filter(p => 
+        p.province && newFilters.provinces!.includes(p.province)
+      );
+    }
+    
+    // กรองตามอำเภอ
+    if (newFilters.areas && newFilters.areas.length > 0) {
+      filtered = filtered.filter(p => {
+        if (!p.address) return false;
+        const addressParts = p.address.split(', ');
+        if (addressParts.length >= 2) {
+          const district = addressParts[1]; // อำเภอ
+          return newFilters.areas!.includes(district);
+        }
+        return false;
+      });
+    }
+    
     setFilteredProperties(filtered);
   };
 

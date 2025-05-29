@@ -45,7 +45,7 @@ export default function PropertySidebar({
     onFilterChange(updated);
   };
 
-  const togglePropertyType = (type: "office" | "residential" | "restaurant") => {
+  const togglePropertyType = (type: "office" | "residential" | "restaurant" | "land_deed") => {
     const currentTypes = localFilters.types || [];
     const newTypes = currentTypes.includes(type)
       ? currentTypes.filter(t => t !== type)
@@ -53,16 +53,62 @@ export default function PropertySidebar({
     updateFilter('types', newTypes);
   };
 
-  // Bangkok districts
-  const districts = [
-    { name: "Sathorn", count: properties.filter(p => p.address?.includes("Sathorn")).length },
-    { name: "Silom", count: properties.filter(p => p.address?.includes("Silom") || p.address?.includes("Bang Rak")).length }
-  ];
+  // สร้างรายการจังหวัดจากข้อมูลจริง
+  const getProvinces = () => {
+    const provinceMap = new Map();
+    properties.forEach(property => {
+      if (property.type === 'land_deed' && property.province) {
+        const province = property.province;
+        const current = provinceMap.get(province) || 0;
+        provinceMap.set(province, current + 1);
+      }
+    });
+    return Array.from(provinceMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  };
+
+  // สร้างรายการอำเภอจากข้อมูลจริง
+  const getDistricts = () => {
+    const districtMap = new Map();
+    properties.forEach(property => {
+      if (property.type === 'land_deed' && property.address) {
+        // แยกอำเภอจาก address
+        const addressParts = property.address.split(', ');
+        if (addressParts.length >= 2) {
+          const district = addressParts[1]; // อำเภอ
+          const current = districtMap.get(district) || 0;
+          districtMap.set(district, current + 1);
+        }
+      }
+    });
+    return Array.from(districtMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10); // แสดงแค่ 10 อำเภอแรก
+  };
+
+  const toggleProvince = (provinceName: string) => {
+    const currentProvinces = localFilters.provinces || [];
+    const newProvinces = currentProvinces.includes(provinceName)
+      ? currentProvinces.filter(p => p !== provinceName)
+      : [...currentProvinces, provinceName];
+    updateFilter('provinces', newProvinces);
+  };
+
+  const toggleArea = (areaName: string) => {
+    const currentAreas = localFilters.areas || [];
+    const newAreas = currentAreas.includes(areaName)
+      ? currentAreas.filter(a => a !== areaName)
+      : [...currentAreas, areaName];
+    updateFilter('areas', newAreas);
+  };
 
   const propertyTypes = [
-    { id: "office", label: "Offices", icon: Building, count: properties.filter(p => p.type === "office").length },
-    { id: "residential", label: "Residential", icon: Home, count: properties.filter(p => p.type === "residential").length },
-    { id: "restaurant", label: "Restaurants", icon: UtensilsCrossed, count: properties.filter(p => p.type === "restaurant").length }
+    { id: "office", label: "สำนักงาน", icon: Building, count: properties.filter(p => p.type === "office").length },
+    { id: "residential", label: "ที่พักอาศัย", icon: Home, count: properties.filter(p => p.type === "residential").length },
+    { id: "restaurant", label: "ร้านอาหาร", icon: UtensilsCrossed, count: properties.filter(p => p.type === "restaurant").length },
+    { id: "land_deed", label: "ที่ดิน", icon: Building, count: properties.filter(p => p.type === "land_deed").length }
   ];
 
   const getActiveFilterCount = () => {
@@ -70,6 +116,8 @@ export default function PropertySidebar({
     if (localFilters.types?.length) count++;
     if (localFilters.priceMin || localFilters.priceMax) count++;
     if (localFilters.areaMin || localFilters.areaMax) count++;
+    if (localFilters.provinces?.length) count++;
+    if (localFilters.areas?.length) count++;
     return count;
   };
 
@@ -125,20 +173,69 @@ export default function PropertySidebar({
           </CollapsibleContent>
         </Collapsible>
 
-        {/* Districts */}
+        {/* จังหวัด */}
         <Collapsible open={isDistrictOpen} onOpenChange={setIsDistrictOpen}>
           <CollapsibleTrigger className="flex w-full items-center justify-between py-2 hover:bg-gray-50 rounded-lg px-2 transition-colors">
-            <span className="font-medium text-gray-700 text-sm">Bangkok Districts</span>
+            <span className="font-medium text-gray-700 text-sm">จังหวัด</span>
             {isDistrictOpen ? <ChevronUp className="h-4 w-4 text-gray-400" /> : <ChevronDown className="h-4 w-4 text-gray-400" />}
           </CollapsibleTrigger>
           
-          <CollapsibleContent className="mt-2 space-y-2 pl-2">
-            {districts.map((district) => (
-              <div key={district.name} className="flex items-center justify-between py-1">
-                <span className="text-sm text-gray-600">{district.name}</span>
-                <span className="text-xs text-gray-400">({district.count})</span>
-              </div>
-            ))}
+          <CollapsibleContent className="mt-2 space-y-2 pl-2 max-h-48 overflow-y-auto">
+            {getProvinces().map((province) => {
+              const isSelected = localFilters.provinces?.includes(province.name) || false;
+              return (
+                <div key={province.name} className="flex items-center justify-between py-1">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`province-${province.name}`}
+                      checked={isSelected}
+                      onCheckedChange={() => toggleProvince(province.name)}
+                      className="h-4 w-4"
+                    />
+                    <Label 
+                      htmlFor={`province-${province.name}`} 
+                      className="text-sm cursor-pointer hover:text-blue-600 transition-colors"
+                    >
+                      {province.name}
+                    </Label>
+                  </div>
+                  <span className="text-xs text-gray-400">({province.count})</span>
+                </div>
+              );
+            })}
+          </CollapsibleContent>
+        </Collapsible>
+
+        {/* อำเภอ */}
+        <Collapsible>
+          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 hover:bg-gray-50 rounded-lg px-2 transition-colors">
+            <span className="font-medium text-gray-700 text-sm">อำเภอ (ยอดนิยม)</span>
+            <ChevronDown className="h-4 w-4 text-gray-400" />
+          </CollapsibleTrigger>
+          
+          <CollapsibleContent className="mt-2 space-y-2 pl-2 max-h-48 overflow-y-auto">
+            {getDistricts().map((district) => {
+              const isSelected = localFilters.areas?.includes(district.name) || false;
+              return (
+                <div key={district.name} className="flex items-center justify-between py-1">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`district-${district.name}`}
+                      checked={isSelected}
+                      onCheckedChange={() => toggleArea(district.name)}
+                      className="h-4 w-4"
+                    />
+                    <Label 
+                      htmlFor={`district-${district.name}`} 
+                      className="text-sm cursor-pointer hover:text-blue-600 transition-colors"
+                    >
+                      {district.name}
+                    </Label>
+                  </div>
+                  <span className="text-xs text-gray-400">({district.count})</span>
+                </div>
+              );
+            })}
           </CollapsibleContent>
         </Collapsible>
 
