@@ -310,7 +310,7 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
               </div>
             </>
           ) : (
-            /* Full Details View - Land Deed */
+            /* Full Details View */
             property.type === 'land_deed' ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* รายละเอียดที่ดิน */}
