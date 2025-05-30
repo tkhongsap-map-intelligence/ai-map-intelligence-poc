@@ -263,12 +263,15 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
             {/* Action Buttons */}
             <div className="flex space-x-3 pt-4">
               <Button 
-                onClick={() => {
-                  console.log('View Details button clicked');
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('View Details button clicked - setting showFullDetails to true');
                   setShowFullDetails(true);
                 }}
                 className="flex-1 bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer"
                 type="button"
+                style={{ pointerEvents: 'auto' }}
               >
                 View Full Details
               </Button>
@@ -324,26 +327,8 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                       
                       <div className="p-3 bg-gray-50 rounded-lg">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-700">เนื้อที่:</span>
-                          <span className="font-medium text-green-600">
-                            {property.landArea || 'ไม่ระบุ'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-700">ราคาประเมิน:</span>
-                          <span className="font-medium text-blue-600">
-                            {property.assessedPrice || 'ไม่ระบุ'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <div className="flex justify-between items-center">
                           <span className="font-medium text-gray-700">หน้าสำรวจ:</span>
-                          <span className="font-mono text-sm">
+                          <span className="font-mono text-sm bg-white px-2 py-1 rounded">
                             {property.surveyPage || 'ไม่ระบุ'}
                           </span>
                         </div>
@@ -352,7 +337,7 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                       <div className="p-3 bg-gray-50 rounded-lg">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-gray-700">เลขที่ดิน:</span>
-                          <span className="font-mono text-sm">
+                          <span className="font-mono text-sm bg-white px-2 py-1 rounded">
                             {property.landNumber || 'ไม่ระบุ'}
                           </span>
                         </div>
@@ -361,8 +346,35 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                       <div className="p-3 bg-gray-50 rounded-lg">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-gray-700">ระวาง:</span>
-                          <span className="font-medium">
+                          <span className="font-medium bg-white px-2 py-1 rounded">
                             {property.district || 'ไม่ระบุ'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-700">เนื้อที่:</span>
+                          <span className="font-medium text-green-600 bg-white px-2 py-1 rounded">
+                            {property.landArea || 'ไม่ระบุ'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-700">ราคาประเมินที่ดิน:</span>
+                          <span className="font-medium text-blue-600 bg-white px-2 py-1 rounded">
+                            {property.assessedPrice || 'ไม่ระบุ'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-green-50 rounded-lg">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-700">ค่าพิกัดแปลง:</span>
+                          <span className="font-mono text-sm bg-white px-2 py-1 rounded">
+                            {property.coordinates || 'ไม่ระบุ'}
                           </span>
                         </div>
                       </div>
@@ -375,18 +387,36 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                     <div className="space-y-3">
                       <div className="p-3 bg-blue-50 rounded-lg">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-700">จังหวัด:</span>
-                          <span className="font-medium text-blue-700">
-                            {property.province || 'ไม่ระบุ'}
+                          <span className="font-medium text-gray-700">ตำบล:</span>
+                          <span className="font-medium text-blue-700 bg-white px-2 py-1 rounded">
+                            {property.subDistrict || 'ไม่ระบุ'}
                           </span>
                         </div>
                       </div>
 
                       <div className="p-3 bg-blue-50 rounded-lg">
                         <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-700">ตำบล:</span>
-                          <span className="font-medium text-blue-700">
-                            {property.subDistrict || 'ไม่ระบุ'}
+                          <span className="font-medium text-gray-700">อำเภอ:</span>
+                          <span className="font-medium text-blue-700 bg-white px-2 py-1 rounded">
+                            {property.area || 'ไม่ระบุ'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-blue-50 rounded-lg">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-700">จังหวัด:</span>
+                          <span className="font-medium text-blue-700 bg-white px-2 py-1 rounded">
+                            {property.province || 'ไม่ระบุ'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-gray-700">ที่อยู่:</span>
+                          <span className="text-sm text-right bg-white px-2 py-1 rounded">
+                            {property.address}
                           </span>
                         </div>
                       </div>
@@ -394,32 +424,17 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                       <div className="p-3 bg-green-50 rounded-lg">
                         <div className="space-y-2">
                           <div className="flex justify-between items-center">
-                            <span className="font-medium text-gray-700">พิกัดแปลง:</span>
-                            <span className="font-mono text-sm bg-white px-2 py-1 rounded">
-                              {property.coordinates || 'ไม่ระบุ'}
-                            </span>
-                          </div>
-                          <div className="flex justify-between items-center">
                             <span className="font-medium text-gray-700">ละติจูด:</span>
-                            <span className="font-mono text-sm text-green-700">
+                            <span className="font-mono text-sm text-green-700 bg-white px-2 py-1 rounded">
                               {property.lat}
                             </span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="font-medium text-gray-700">ลองติจูด:</span>
-                            <span className="font-mono text-sm text-green-700">
+                            <span className="font-mono text-sm text-green-700 bg-white px-2 py-1 rounded">
                               {property.lng}
                             </span>
                           </div>
-                        </div>
-                      </div>
-
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-700">ที่อยู่:</span>
-                          <span className="text-sm text-right">
-                            {property.address}
-                          </span>
                         </div>
                       </div>
 
@@ -427,7 +442,7 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                         <div className="p-3 bg-yellow-50 rounded-lg">
                           <div className="flex justify-between items-center">
                             <span className="font-medium text-gray-700">แหล่งข้อมูล:</span>
-                            <span className="text-sm font-mono text-yellow-700">
+                            <span className="text-sm font-mono text-yellow-700 bg-white px-2 py-1 rounded">
                               {property.sourceFile}
                             </span>
                           </div>
