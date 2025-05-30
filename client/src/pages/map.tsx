@@ -25,6 +25,7 @@ export default function MapPage() {
   const [filteredProperties, setFilteredProperties] = useState<Property[]>([]);
 
   const handlePropertySelect = (property: Property) => {
+    console.log('Property selected:', property.name, property.id);
     setSelectedProperty(property);
   };
 

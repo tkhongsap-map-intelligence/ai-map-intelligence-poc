@@ -90,6 +90,7 @@ export default function LeafletMap({
       });
 
       marker.on('click', () => {
+        console.log('Marker clicked for property:', property.name, property.id);
         onPropertySelect(property);
       });
 
