@@ -10,6 +10,7 @@ interface LeafletMapProps {
   highlightedProperties?: number[];
   centerCoords?: { lat: number; lng: number };
   zoomToFit?: boolean;
+  onMapReady?: (navigateFunction: (coords: { lat: number; lng: number }, zoom?: number) => void) => void;
 }
 
 export default function LeafletMap({ 

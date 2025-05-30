@@ -12,9 +12,18 @@ interface SearchBarProps {
     relevantPropertyIds: number[];
     coordinates?: { lat: number; lng: number };
   }) => void;
+  onMapNavigation?: (coordinates: { lat: number; lng: number }, zoomLevel?: number) => void;
+  properties?: Array<{
+    id: number;
+    name: string;
+    lat: string;
+    lng: string;
+    address: string;
+    type: string;
+  }>;
 }
 
-export default function SearchBar({ onAIResponse }: SearchBarProps) {
+export default function SearchBar({ onAIResponse, onMapNavigation, properties }: SearchBarProps) {
   const [query, setQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
   const { mutate: searchAI, isPending } = useAISearch();
@@ -59,6 +68,52 @@ export default function SearchBar({ onAIResponse }: SearchBarProps) {
     };
   }, [searchAI, onAIResponse, toast]);
 
+  // Function to search for location by name in properties
+  const findLocationByName = (searchQuery: string) => {
+    if (!properties) return null;
+    
+    const lowerQuery = searchQuery.toLowerCase();
+    
+    // Try exact name match first
+    let match = properties.find(p => 
+      p.name.toLowerCase().includes(lowerQuery)
+    );
+    
+    // If no name match, try address match
+    if (!match) {
+      match = properties.find(p => 
+        p.address.toLowerCase().includes(lowerQuery)
+      );
+    }
+    
+    // Try partial matches for common location terms
+    if (!match) {
+      const locationTerms = [
+        { terms: ['silom', 'สีลม'], center: { lat: 13.7245, lng: 100.5345 } },
+        { terms: ['sathorn', 'สาทร'], center: { lat: 13.7200, lng: 100.5300 } },
+        { terms: ['bangkok', 'กรุงเทพ'], center: { lat: 13.7563, lng: 100.5018 } },
+        { terms: ['sala daeng', 'ศาลาแดง'], center: { lat: 13.7286, lng: 100.5343 } },
+        { terms: ['lumpini', 'ลุมพินี'], center: { lat: 13.7307, lng: 100.5418 } },
+        { terms: ['chong nonsi', 'ช่องนนทรี'], center: { lat: 13.7197, lng: 100.5340 } }
+      ];
+      
+      for (const location of locationTerms) {
+        if (location.terms.some(term => lowerQuery.includes(term))) {
+          return location.center;
+        }
+      }
+    }
+    
+    if (match) {
+      return {
+        lat: parseFloat(match.lat),
+        lng: parseFloat(match.lng)
+      };
+    }
+    
+    return null;
+  };
+
   const handleSearch = () => {
     if (!query.trim()) {
       toast({
@@ -74,13 +129,45 @@ export default function SearchBar({ onAIResponse }: SearchBarProps) {
     const coordMatch = query.trim().match(coordRegex);
     let coordinates: { lat: number; lng: number } | undefined;
 
+    // Handle coordinate search
     if (coordMatch) {
       const lat = parseFloat(coordMatch[1]);
       const lng = parseFloat(coordMatch[2]);
       
-      // Validate coordinates for Bangkok area
-      if (lat >= 13.5 && lat <= 14.0 && lng >= 100.3 && lng <= 100.9) {
+      // Validate coordinates are within reasonable bounds for Thailand
+      if (lat >= 5 && lat <= 21 && lng >= 97 && lng <= 106) {
         coordinates = { lat, lng };
+        
+        // Navigate map to coordinates immediately
+        if (onMapNavigation) {
+          onMapNavigation(coordinates, 15);
+          toast({
+            title: "Map Navigation",
+            description: `Moving to coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+          });
+        }
+      } else {
+        toast({
+          title: "Invalid Coordinates",
+          description: "Please enter valid coordinates for Thailand region.",
+          variant: "destructive"
+        });
+        return;
+      }
+    } else {
+      // Handle location name search
+      const foundLocation = findLocationByName(query);
+      if (foundLocation) {
+        coordinates = foundLocation;
+        
+        // Navigate map to found location
+        if (onMapNavigation) {
+          onMapNavigation(coordinates, 14);
+          toast({
+            title: "Location Found",
+            description: `Moving to ${query}`,
+          });
+        }
       }
     }
 
