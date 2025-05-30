@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -73,6 +73,9 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                 {property.type}
               </Badge>
             </div>
+            <DialogDescription className="sr-only">
+              Property details for {property.name}
+            </DialogDescription>
           </DialogHeader>
         
           <div className="overflow-y-auto max-h-[70vh] space-y-6">
@@ -307,6 +310,9 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
                   <X className="h-4 w-4" />
                 </Button>
               </div>
+              <DialogDescription className="sr-only">
+                Full property details for {property.name}
+              </DialogDescription>
             </DialogHeader>
             
             <div className="overflow-y-auto max-h-[70vh] space-y-6">
