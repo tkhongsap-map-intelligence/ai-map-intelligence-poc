@@ -18,7 +18,8 @@ export default function LeafletMap({
   onPropertySelect, 
   highlightedProperties = [],
   centerCoords,
-  zoomToFit = false
+  zoomToFit = false,
+  onMapReady
 }: LeafletMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -217,6 +218,21 @@ export default function LeafletMap({
         mapInstanceRef.current.closePopup();
       }
     };
+
+    // Create navigation function and pass it to parent
+    const navigateToLocation = (coords: { lat: number; lng: number }, zoom: number = 14) => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.flyTo([coords.lat, coords.lng], zoom, {
+          duration: 1.5, // Animation duration in seconds
+          easeLinearity: 0.25
+        });
+      }
+    };
+
+    // Pass navigation function to parent component
+    if (onMapReady) {
+      onMapReady(navigateToLocation);
+    }
 
   }, [properties, onPropertySelect, highlightedProperties]);
 

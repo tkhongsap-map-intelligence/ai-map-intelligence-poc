@@ -12,7 +12,7 @@ interface SearchBarProps {
     relevantPropertyIds: number[];
     coordinates?: { lat: number; lng: number };
   }) => void;
-  onMapNavigation?: (coordinates: { lat: number; lng: number }, zoomLevel?: number) => void;
+  onMapNavigation?: (coords: { lat: number; lng: number }, zoom?: number) => void;
   properties?: Array<{
     id: number;
     name: string;

@@ -23,6 +23,7 @@ export default function MapPage() {
   } | null>(null);
   const [filters, setFilters] = useState<PropertyFilter>({});
   const [filteredProperties, setFilteredProperties] = useState<Property[]>([]);
+  const [mapNavigate, setMapNavigate] = useState<((coords: { lat: number; lng: number }, zoom?: number) => void) | null>(null);
 
   const handlePropertySelect = (property: Property) => {
     console.log('Property selected:', property.name, property.id);
@@ -125,7 +126,11 @@ export default function MapPage() {
     <div className="h-screen w-screen relative overflow-hidden bg-gray-50">
       {/* Search Bar */}
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
-        <SearchBar onAIResponse={handleAIResponse} />
+        <SearchBar 
+          onAIResponse={handleAIResponse}
+          onMapNavigation={mapNavigate}
+          properties={properties || []}
+        />
         
         {/* Demo Quick Queries */}
         <div className="mt-3 flex flex-wrap gap-2 justify-center">
@@ -181,6 +186,7 @@ export default function MapPage() {
           highlightedProperties={aiResponse?.relevantPropertyIds || []}
           centerCoords={aiResponse?.coordinates}
           zoomToFit={aiResponse?.relevantPropertyIds && aiResponse.relevantPropertyIds.length > 0}
+          onMapReady={setMapNavigate}
         />
       </div>
 
