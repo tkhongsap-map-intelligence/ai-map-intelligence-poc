@@ -77,7 +77,7 @@ export default function LeafletMap({
           <p class="text-xs text-gray-600 mb-3 line-clamp-2">${property.description}</p>
           <button 
             class="w-full bg-primary text-white px-3 py-1.5 rounded text-xs hover:bg-blue-700 transition-colors font-medium"
-            onclick="window.selectProperty(${property.id})"
+            onclick="event.stopPropagation(); window.selectProperty(${property.id})"
           >
             View Details
           </button>
