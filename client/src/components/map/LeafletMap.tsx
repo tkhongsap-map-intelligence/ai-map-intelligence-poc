@@ -89,10 +89,8 @@ export default function LeafletMap({
         className: 'custom-popup'
       });
 
-      marker.on('click', () => {
-        console.log('Marker clicked for property:', property.name, property.id);
-        onPropertySelect(property);
-      });
+      // Remove the direct click handler that was causing conflict
+      // The popup will handle the interaction now
 
       currentMarkers.set(property.id, marker);
     });
