@@ -128,7 +128,7 @@ export default function MapPage() {
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
         <SearchBar 
           onAIResponse={handleAIResponse}
-          onMapNavigation={mapNavigate}
+          onMapNavigation={mapNavigate ? mapNavigate : undefined}
           properties={properties || []}
         />
         

@@ -219,22 +219,24 @@ export default function LeafletMap({
       }
     };
 
-    // Create navigation function and pass it to parent
-    const navigateToLocation = (coords: { lat: number; lng: number }, zoom: number = 14) => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.flyTo([coords.lat, coords.lng], zoom, {
-          duration: 1.5, // Animation duration in seconds
-          easeLinearity: 0.25
-        });
-      }
-    };
 
-    // Pass navigation function to parent component
-    if (onMapReady) {
-      onMapReady(navigateToLocation);
-    }
 
   }, [properties, onPropertySelect, highlightedProperties]);
+
+  // Pass navigation function to parent when map is ready
+  useEffect(() => {
+    if (onMapReady && mapInstanceRef.current) {
+      const navigateToLocation = (coords: { lat: number; lng: number }, zoom: number = 14) => {
+        if (mapInstanceRef.current && coords && coords.lat && coords.lng) {
+          mapInstanceRef.current.flyTo([coords.lat, coords.lng], zoom, {
+            duration: 1.5,
+            easeLinearity: 0.25
+          });
+        }
+      };
+      onMapReady(navigateToLocation);
+    }
+  }, [onMapReady]);
 
   // Update marker styles when highlighted properties change
   useEffect(() => {
