@@ -263,8 +263,12 @@ export default function PropertyModal({ property, onClose }: PropertyModalProps)
             {/* Action Buttons */}
             <div className="flex space-x-3 pt-4">
               <Button 
-                onClick={() => setShowFullDetails(true)}
-                className="flex-1 bg-primary text-white hover:bg-blue-700 transition-colors"
+                onClick={() => {
+                  console.log('View Details button clicked');
+                  setShowFullDetails(true);
+                }}
+                className="flex-1 bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer"
+                type="button"
               >
                 View Full Details
               </Button>
