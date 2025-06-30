@@ -5,6 +5,7 @@ import PropertySidebar from "@/components/PropertySidebar";
 import PropertyModal from "@/components/PropertyModal";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AIReportCard from "@/components/AIReportCard";
+import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { BarChart3, Menu, X } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
@@ -232,6 +233,11 @@ export default function MapPage() {
           onClose={() => setSelectedProperty(null)}
         />
       )}
+
+      {/* User Avatar */}
+      <UserAvatar 
+        onShowAnalytics={() => setShowAnalytics(!showAnalytics)}
+      />
 
       {/* Analytics Dashboard */}
       {showAnalytics && (
