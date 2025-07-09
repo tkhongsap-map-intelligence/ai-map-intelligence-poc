@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { propertyFilterSchema, aiSearchSchema } from "@shared/schema";
 import OpenAI from "openai";
+import { chatService } from "./chatService";
 
 const openai = new OpenAI({ 
   apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key" 
@@ -232,6 +233,65 @@ FORMATTING:
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Chat API endpoint
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { message, conversationId } = req.body;
+      
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const result = await chatService.createChatResponse(message, conversationId);
+      
+      res.json({
+        response: result.response,
+        conversationId: result.conversationId,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Chat API error:", error);
+      res.status(500).json({ 
+        message: "Failed to process chat message",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Get chat conversation history
+  app.get("/api/chat/history/:conversationId", async (req, res) => {
+    try {
+      const { conversationId } = req.params;
+      const history = chatService.getConversationHistory(conversationId);
+      
+      if (!history) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+      
+      res.json(history);
+    } catch (error) {
+      console.error("Chat history error:", error);
+      res.status(500).json({ message: "Failed to fetch conversation history" });
+    }
+  });
+
+  // Delete chat conversation
+  app.delete("/api/chat/:conversationId", async (req, res) => {
+    try {
+      const { conversationId } = req.params;
+      const deleted = chatService.deleteConversation(conversationId);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+      
+      res.json({ message: "Conversation deleted successfully" });
+    } catch (error) {
+      console.error("Chat deletion error:", error);
+      res.status(500).json({ message: "Failed to delete conversation" });
     }
   });
 

@@ -5,7 +5,7 @@ import PropertySidebar from "@/components/PropertySidebar";
 import PropertyModal from "@/components/PropertyModal";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import AIReportCard from "@/components/AIReportCard";
-import UserAvatar from "@/components/UserAvatar";
+import ChatBot from "@/components/ChatBot";
 import { Button } from "@/components/ui/button";
 import { BarChart3, Menu, X } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
@@ -234,10 +234,8 @@ export default function MapPage() {
         />
       )}
 
-      {/* User Avatar */}
-      <UserAvatar 
-        onShowAnalytics={() => setShowAnalytics(!showAnalytics)}
-      />
+      {/* Chat Bot */}
+      <ChatBot />
 
       {/* Analytics Dashboard */}
       {showAnalytics && (

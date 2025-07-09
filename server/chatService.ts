@@ -1,0 +1,148 @@
+import { AzureOpenAI } from "openai";
+
+interface ConversationHistory {
+  id: string;
+  messages: Array<{
+    role: 'user' | 'assistant';
+    content: string;
+    timestamp: Date;
+  }>;
+  createdAt: Date;
+  lastUpdated: Date;
+}
+
+class ChatService {
+  private client: AzureOpenAI;
+  private conversations: Map<string, ConversationHistory> = new Map();
+
+  constructor() {
+    // Initialize Azure OpenAI client
+    this.client = new AzureOpenAI({
+      apiKey: process.env.AZURE_OPENAI_API_KEY,
+      endpoint: process.env.AZURE_OPENAI_ENDPOINT,
+      apiVersion: "2025-01-01-preview",
+    });
+  }
+
+  private generateConversationId(): string {
+    return `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }
+
+  private getSystemPrompt(): string {
+    return `You are an AI assistant for a real estate application focused on Bangkok's Sathorn district. You help users:
+
+1. Find and explore properties including offices, residential, restaurants, and land deeds
+2. Understand market trends and property analytics
+3. Navigate the interactive map and property features
+4. Answer questions about real estate in Bangkok
+
+Key capabilities:
+- Property search and filtering
+- Market analysis and pricing information
+- Location-based recommendations
+- Property comparison and evaluation
+
+Please provide helpful, accurate responses about real estate matters. Keep responses concise and relevant to the user's needs. You can respond in both Thai and English based on the user's language preference.`;
+  }
+
+  async createChatResponse(userMessage: string, conversationId?: string): Promise<{
+    response: string;
+    conversationId: string;
+  }> {
+    try {
+      let conversation: ConversationHistory;
+      
+      if (conversationId && this.conversations.has(conversationId)) {
+        conversation = this.conversations.get(conversationId)!;
+      } else {
+        // Create new conversation
+        const newConversationId = this.generateConversationId();
+        conversation = {
+          id: newConversationId,
+          messages: [],
+          createdAt: new Date(),
+          lastUpdated: new Date()
+        };
+        this.conversations.set(newConversationId, conversation);
+      }
+
+      // Add user message to conversation
+      conversation.messages.push({
+        role: 'user',
+        content: userMessage,
+        timestamp: new Date()
+      });
+
+      // Prepare messages for Azure OpenAI
+      const messages = [
+        { role: 'system' as const, content: this.getSystemPrompt() },
+        ...conversation.messages.map(msg => ({
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content
+        }))
+      ];
+
+      // Create response using Azure OpenAI
+      const response = await this.client.chat.completions.create({
+        model: "gpt-4.1-mini",
+        messages: messages,
+        temperature: 0.7,
+        max_tokens: 1000,
+      });
+
+      const assistantResponse = response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
+
+      // Add assistant response to conversation
+      conversation.messages.push({
+        role: 'assistant',
+        content: assistantResponse,
+        timestamp: new Date()
+      });
+
+      conversation.lastUpdated = new Date();
+
+      // Clean up old conversations (keep only last 100 messages per conversation)
+      if (conversation.messages.length > 100) {
+        conversation.messages = conversation.messages.slice(-100);
+      }
+
+      return {
+        response: assistantResponse,
+        conversationId: conversation.id
+      };
+    } catch (error) {
+      console.error('Azure OpenAI API error:', error);
+      throw new Error('Failed to generate AI response');
+    }
+  }
+
+  // Clean up old conversations (called periodically)
+  cleanupOldConversations() {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    
+    for (const [id, conversation] of this.conversations.entries()) {
+      if (conversation.lastUpdated < oneHourAgo) {
+        this.conversations.delete(id);
+      }
+    }
+  }
+
+  getConversationHistory(conversationId: string): ConversationHistory | undefined {
+    return this.conversations.get(conversationId);
+  }
+
+  deleteConversation(conversationId: string): boolean {
+    return this.conversations.delete(conversationId);
+  }
+
+  getActiveConversationsCount(): number {
+    return this.conversations.size;
+  }
+}
+
+export const chatService = new ChatService();
+
+// Clean up old conversations every hour
+setInterval(() => {
+  chatService.cleanupOldConversations();
+}, 60 * 60 * 1000);
