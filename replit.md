@@ -7,6 +7,7 @@ This is a modern React-based real estate exploration application focused on Bang
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Language: Thai language support for UI elements and AI responses.
 
 ## System Architecture
 
@@ -22,7 +23,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js server
 - **Language**: TypeScript throughout the entire stack
 - **API Pattern**: RESTful API with JSON responses
-- **AI Integration**: OpenAI API for intelligent property search and analysis
+- **AI Integration**: Azure OpenAI API for intelligent property search and analysis with Thai language support
 - **Development**: Hot reload with Vite middleware integration
 
 ### Data Storage Solutions
@@ -41,10 +42,11 @@ Preferred communication style: Simple, everyday language.
 - **Navigation**: Programmatic map navigation and zoom controls
 
 ### AI-Powered Search
-- **Natural Language Processing**: OpenAI integration for property queries
-- **Contextual Responses**: AI analyzes user intent and provides relevant property matches
+- **Natural Language Processing**: Azure OpenAI integration for property queries
+- **Contextual Responses**: AI analyzes user intent and provides relevant property matches in Thai language
 - **Search History**: Persistent AI query storage and retrieval
 - **Smart Filtering**: AI-driven property filtering based on user preferences
+- **Coordinate Analysis**: Advanced location-based property recommendations
 
 ### Property Management
 - **Property Types**: Support for offices, residential, restaurants, and land deeds
@@ -62,7 +64,7 @@ Preferred communication style: Simple, everyday language.
 
 1. **Property Data Loading**: JSON land deed files are parsed and loaded into PostgreSQL
 2. **User Interaction**: Users interact with map markers or use AI search
-3. **AI Processing**: Natural language queries are processed by OpenAI API
+3. **AI Processing**: Natural language queries are processed by Azure OpenAI API
 4. **Database Queries**: Filtered property data is retrieved using Drizzle ORM
 5. **Real-time Updates**: React Query manages caching and real-time data updates
 6. **Map Rendering**: Leaflet renders property markers with dynamic highlighting
@@ -73,7 +75,7 @@ Preferred communication style: Simple, everyday language.
 - **@neondatabase/serverless**: Serverless PostgreSQL connection
 - **drizzle-orm**: Type-safe database ORM
 - **leaflet**: Interactive mapping library
-- **openai**: Official OpenAI API client
+- **openai**: Official Azure OpenAI API client
 - **@tanstack/react-query**: Server state management
 - **react-hook-form**: Form validation and management
 

@@ -136,10 +136,10 @@ export default function MapPage() {
         {/* Demo Quick Queries */}
         <div className="mt-3 flex flex-wrap gap-2 justify-center">
           {[
-            "Show me offices in Silom financial district",
-            "13.7245, 100.5345",
-            "Compare Sathorn vs Silom properties", 
-            "Find restaurants near Sala Daeng BTS"
+            "ฉันต้องการไปศูนย์ประชุมแห่งชาติสิริกิต",
+            "แนะนำร้านอาหารย่านสีลม",
+            "13.7272, 100.5473", 
+            "เปรียบเทียบอาคารสำนักงานใกล้BTSศาลาแดง"
           ].map((query, index) => (
             <button
               key={index}

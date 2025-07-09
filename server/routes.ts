@@ -2,12 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { propertyFilterSchema, aiSearchSchema } from "@shared/schema";
-import OpenAI from "openai";
+import { AzureOpenAI } from "openai";
 import { chatService } from "./chatService";
 
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key" 
-});
+
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -96,8 +94,15 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
         `;
       }
 
+      // Initialize Azure OpenAI client
+      const azureClient = new AzureOpenAI({
+        apiKey: process.env.AZURE_OPENAI_API_KEY,
+        endpoint: process.env.AZURE_OPENAI_ENDPOINT,
+        apiVersion: "2025-01-01-preview",
+      });
+
       // Using GPT-4.1-mini - the newest OpenAI model for enhanced performance
-      const completion = await openai.chat.completions.create({
+      const completion = await azureClient.chat.completions.create({
         model: "gpt-4.1-mini",
         messages: [
           {
