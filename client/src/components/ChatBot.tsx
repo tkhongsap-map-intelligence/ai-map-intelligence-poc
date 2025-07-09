@@ -71,16 +71,14 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest("/api/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      const response = await apiRequest(
+        "POST",
+        "/api/chat",
+        {
           message: inputMessage,
           conversationId: conversationId
-        }),
-      });
+        }
+      );
 
       if (response.ok) {
         const data = await response.json();
