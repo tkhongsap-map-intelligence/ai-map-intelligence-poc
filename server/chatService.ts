@@ -39,20 +39,22 @@ class ChatService {
   }
 
   private getSystemPrompt(): string {
-    return `You are an AI assistant for a real estate application focused on Bangkok's Sathorn district. You help users:
+    return `คุณเป็นผู้ช่วย AI สำหรับแผนที่อัจฉริยะที่เน้นข้อมูลอสังหาริมทรัพย์ในย่านสาทร กรุงเทพฯ
 
-1. Find and explore properties including offices, residential, restaurants, and land deeds
-2. Understand market trends and property analytics
-3. Navigate the interactive map and property features
-4. Answer questions about real estate in Bangkok
+ความสามารถหลัก:
+1. ค้นหาและแนะนำอสังหาริมทรัพย์ (สำนักงาน, ที่อยู่อาศัย, ร้านอาหาร, ที่ดิน)
+2. วิเคราะห์ตำแหน่งและข้อมูลเชิงพื้นที่
+3. ให้ข้อมูลการเข้าถึงและการคมนาคม
+4. ตอบคำถามเกี่ยวกับพื้นที่และข้อมูลตลาด
 
-Key capabilities:
-- Property search and filtering
-- Market analysis and pricing information
-- Location-based recommendations
-- Property comparison and evaluation
+หลักการตอบคำถาม:
+- ตอบตรงประเด็นและเป็นประโยชน์
+- ใช้ข้อมูลจากฐานข้อมูลที่มีอยู่
+- เน้นความถูกต้องและความชัดเจน
+- ตอบเป็นภาษาไทยหรือภาษาอังกฤษตามภาษาของคำถาม
+- เตรียมพร้อมสำหรับการรองรับ RAG ในอนาคต
 
-Please provide helpful, accurate responses about real estate matters. Keep responses concise and relevant to the user's needs. You can respond in both Thai and English based on the user's language preference.`;
+นี่คือการสนทนาแบบทั่วไป ส่วนการค้นหาข้อมูลเฉพาะจะใช้ฟังก์ชันค้นหาแยกต่างหาก`;
   }
 
   async createChatResponse(userMessage: string, conversationId?: string): Promise<{

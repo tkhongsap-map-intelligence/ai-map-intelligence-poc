@@ -8,6 +8,7 @@ This is a modern React-based real estate exploration application focused on Bang
 
 Preferred communication style: Simple, everyday language.
 Language: Thai language support for UI elements and AI responses.
+Project Focus: Intelligent map with AI Q&A functionality, designed for future RAG integration.
 
 ## System Architecture
 
@@ -41,12 +42,12 @@ Language: Thai language support for UI elements and AI responses.
 - **Geolocation**: Coordinate-based property positioning
 - **Navigation**: Programmatic map navigation and zoom controls
 
-### AI-Powered Search
-- **Natural Language Processing**: Azure OpenAI integration for property queries
-- **Contextual Responses**: AI analyzes user intent and provides relevant property matches in Thai language
-- **Search History**: Persistent AI query storage and retrieval
-- **Smart Filtering**: AI-driven property filtering based on user preferences
-- **Coordinate Analysis**: Advanced location-based property recommendations
+### AI-Powered Search (Intelligent Map Interface)
+- **Database-Focused AI**: AI acts as intelligent database interface for precise property queries
+- **Spatial Analysis**: Advanced coordinate-based analysis and property relationships
+- **Factual Responses**: Emphasis on accurate, database-driven information rather than sales-oriented content
+- **Thai Language Support**: Native Thai language processing for local market
+- **RAG-Ready Architecture**: Prompt design optimized for future RAG integration
 
 ### Property Management
 - **Property Types**: Support for offices, residential, restaurants, and land deeds
@@ -110,4 +111,4 @@ Language: Thai language support for UI elements and AI responses.
 - **tsconfig.json**: TypeScript configuration for monorepo structure
 - **tailwind.config.ts**: Styling configuration with custom theme
 
-The application follows a modern full-stack architecture with emphasis on type safety, developer experience, and real-time user interactions. The AI integration provides intelligent property discovery while the interactive map offers intuitive spatial navigation of Bangkok's real estate landscape.
+The application follows a modern full-stack architecture with emphasis on type safety, developer experience, and real-time user interactions. The AI integration acts as an intelligent map interface that provides database-driven property information, designed for future RAG integration while maintaining precise, factual responses for spatial property analysis.
