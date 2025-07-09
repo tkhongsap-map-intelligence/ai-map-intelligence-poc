@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Minimize2, Send, MessageCircle } from "lucide-react";
+import { Minimize2, Send, MessageCircle, Bot, Expand, X, Briefcase, Zap, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -24,7 +24,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
-      text: "Hello! I am your AI assistant. How can I help you today?",
+      text: "สวัสดีครับ! ผมเป็นผู้ช่วย AI สำหรับแผนที่อัจฉริยะ มีอะไรให้ช่วยไหมครับ?",
       isUser: false,
       timestamp: new Date()
     }
@@ -133,50 +133,117 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
             transition={{ duration: 0.2 }}
             className="mb-4"
           >
-            <Card className="w-80 h-96 bg-white shadow-xl border-2">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gray-50 rounded-t-lg">
-                <CardTitle className="text-lg font-semibold text-gray-800">
-                  AI Assistant
-                </CardTitle>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleChat}
-                  className="h-6 w-6"
-                >
-                  <Minimize2 className="h-4 w-4" />
-                </Button>
+            <Card className="w-96 h-[500px] bg-white shadow-2xl border-0 rounded-xl overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                    <Bot className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-semibold">AI Property Analysis</CardTitle>
+                    <p className="text-sm text-blue-100">Bangkok Real Estate Intelligence</p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={toggleChat}
+                    className="h-8 w-8 text-white hover:bg-white/20"
+                  >
+                    <Expand className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={toggleChat}
+                    className="h-8 w-8 text-white hover:bg-white/20"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
               </CardHeader>
               
-              <CardContent className="p-0 flex flex-col h-80">
+              <CardContent className="p-0 flex flex-col h-[432px]">
+                {/* Status Bar */}
+                <div className="px-4 py-2 bg-gray-50 border-b flex items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-xs text-gray-600">0 Properties</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Zap className="h-3 w-3 text-blue-500" />
+                      <span className="text-xs text-blue-600">AI Powered</span>
+                    </div>
+                  </div>
+                </div>
+
                 <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
                   <div className="space-y-4">
-                    {messages.map((message) => (
-                      <div key={message.id} className="space-y-1">
-                        <div className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}>
-                          <div
-                            className={`max-w-[80%] p-3 rounded-lg text-sm ${
-                              message.isUser
-                                ? 'bg-blue-500 text-white rounded-br-none'
-                                : 'bg-gray-100 text-gray-800 rounded-bl-none'
-                            }`}
-                          >
-                            {message.text}
+                    {messages.map((message, index) => (
+                      <div key={message.id} className="space-y-2">
+                        {message.isUser ? (
+                          <div className="flex justify-end">
+                            <div className="max-w-[80%] bg-blue-500 text-white p-3 rounded-2xl rounded-br-md">
+                              <div className="flex items-start space-x-2">
+                                <div className="flex-1">
+                                  <div className="text-xs text-blue-100 mb-1 flex items-center">
+                                    <span className="font-medium">YOUR QUERY</span>
+                                  </div>
+                                  <p className="text-sm leading-relaxed">"{message.text}"</p>
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                        <div className={`text-xs text-gray-500 ${message.isUser ? 'text-right' : 'text-left'}`}>
-                          {formatTime(message.timestamp)}
-                        </div>
+                        ) : (
+                          <div className="flex justify-start">
+                            <div className="max-w-[85%] bg-gray-100 text-gray-800 p-4 rounded-2xl rounded-bl-md">
+                              <div className="flex items-start space-x-2">
+                                <Bot className="h-4 w-4 text-gray-600 mt-1 flex-shrink-0" />
+                                <div className="flex-1">
+                                  <div className="text-xs text-gray-500 mb-2 flex items-center">
+                                    <span className="font-medium">AI ANALYSIS</span>
+                                  </div>
+                                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {!message.isUser && index === messages.length - 1 && (
+                          <div className="flex justify-start">
+                            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 max-w-[85%]">
+                              <div className="flex items-center space-x-2">
+                                <div className="flex space-x-1">
+                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                </div>
+                                <span className="text-xs text-blue-600 font-medium">ครอบคลุม</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                     
                     {isLoading && (
                       <div className="flex justify-start">
-                        <div className="bg-gray-100 p-3 rounded-lg rounded-bl-none">
-                          <div className="flex space-x-1">
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="bg-gray-100 p-4 rounded-2xl rounded-bl-md max-w-[85%]">
+                          <div className="flex items-start space-x-2">
+                            <Bot className="h-4 w-4 text-gray-600 mt-1" />
+                            <div className="flex-1">
+                              <div className="text-xs text-gray-500 mb-2">AI ANALYSIS</div>
+                              <div className="flex space-x-1">
+                                <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
+                                <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                                <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -184,21 +251,21 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                 </ScrollArea>
                 
-                <div className="p-4 border-t bg-gray-50">
+                <div className="p-4 border-t bg-white">
                   <div className="flex space-x-2">
                     <Input
                       value={inputMessage}
                       onChange={(e) => setInputMessage(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      placeholder="Type your message..."
-                      className="flex-1 text-sm"
+                      placeholder="ถามเกี่ยวกับอสังหาริมทรัพย์..."
+                      className="flex-1 text-sm border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-xl"
                       disabled={isLoading}
                     />
                     <Button
                       onClick={sendMessage}
                       disabled={isLoading || !inputMessage.trim()}
                       size="icon"
-                      className="bg-blue-500 hover:bg-blue-600"
+                      className="bg-blue-500 hover:bg-blue-600 rounded-xl"
                     >
                       <Send className="h-4 w-4" />
                     </Button>
@@ -213,10 +280,13 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
       {/* Chat Toggle Button */}
       <Button
         onClick={toggleChat}
-        className="h-14 w-14 rounded-full bg-white shadow-lg border-2 border-gray-200 hover:border-blue-300 transition-all duration-200"
-        variant="outline"
+        className="h-16 w-16 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 shadow-lg hover:shadow-xl border-0 hover:from-blue-600 hover:to-blue-700 transition-all duration-200 transform hover:scale-105"
+        variant="default"
       >
-        <MessageCircle className="h-6 w-6 text-gray-700" />
+        <div className="relative">
+          <MessageCircle className="h-7 w-7 text-white" />
+          <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+        </div>
       </Button>
     </div>
   );
