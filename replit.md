@@ -4,6 +4,14 @@
 
 This is a modern React-based real estate exploration application focused on Bangkok's Sathorn district. The application combines AI-powered property search with interactive mapping capabilities to help users discover and analyze real estate opportunities including offices, residential properties, restaurants, and land deeds.
 
+## Recent Changes (July 2025)
+
+✓ **AI Prompt Optimization**: Updated AI prompts to focus on intelligent map interface rather than sales-oriented approach
+✓ **Location Deep Insights**: Replaced Market Analytics with comprehensive location analysis showing property details, transportation, and comparative data
+✓ **Enhanced User Experience**: Auto-show insights panel when meaningful AI responses are received
+✓ **Multi-tab Interface**: Implemented tabbed interface for overview, properties, transportation, and comparison data
+✓ **Thai Language Integration**: All UI elements and AI responses optimized for Thai language users
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -53,13 +61,13 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 - **Property Types**: Support for offices, residential, restaurants, and land deeds
 - **Filtering System**: Multi-criteria property filtering (price, area, location, type)
 - **Property Details**: Comprehensive property information including Thai land deed data
-- **Real Estate Analytics**: Market trends and pricing analytics
+- **Location Deep Insights**: Comprehensive location analysis with property recommendations
 
 ### User Interface Components
 - **Responsive Design**: Mobile-first approach with adaptive layouts
 - **Interactive Sidebar**: Collapsible property filters and search controls
 - **Modal System**: Property detail modals with rich information display
-- **Analytics Dashboard**: Chart.js integration for market data visualization
+- **Location Insights Interface**: Multi-tab interface showing property analysis, transportation, and comparative data
 
 ## Data Flow
 

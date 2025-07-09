@@ -3,7 +3,7 @@ import LeafletMap from "@/components/map/LeafletMap";
 import SearchBar from "@/components/SearchBar";
 import PropertySidebar from "@/components/PropertySidebar";
 import PropertyModal from "@/components/PropertyModal";
-import AnalyticsDashboard from "@/components/AnalyticsDashboard";
+import LocationInsights from "@/components/LocationInsights";
 import AIReportCard from "@/components/AIReportCard";
 import ChatBot from "@/components/ChatBot";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import type { Property, PropertyFilter } from "@shared/schema";
 export default function MapPage() {
   const { data: properties, isLoading } = useProperties();
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
-  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showInsights, setShowInsights] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
   const [aiResponse, setAIResponse] = useState<{
     query: string;
@@ -45,6 +45,11 @@ export default function MapPage() {
         response.relevantPropertyIds.includes(p.id)
       );
       setFilteredProperties(relevant);
+    }
+    
+    // Auto-show insights when there's a meaningful AI response
+    if (response.relevantPropertyIds.length > 0) {
+      setShowInsights(true);
     }
   };
 
@@ -196,22 +201,22 @@ export default function MapPage() {
         <Button
           variant="outline"
           size="icon"
-          onClick={() => setShowAnalytics(!showAnalytics)}
+          onClick={() => setShowInsights(!showInsights)}
           className="bg-white shadow-lg"
         >
           <BarChart3 className="h-4 w-4" />
         </Button>
       </div>
 
-      {/* Analytics Toggle Button */}
-      {!showAnalytics && (
+      {/* Insights Toggle Button */}
+      {!showInsights && (
         <div className="absolute bottom-4 right-4 z-[999]">
           <Button
-            onClick={() => setShowAnalytics(true)}
+            onClick={() => setShowInsights(true)}
             className="bg-primary text-white shadow-lg hover:bg-blue-700"
           >
             <BarChart3 className="h-4 w-4 mr-2" />
-            Analytics
+            ข้อมูลเชิงลึก
           </Button>
         </div>
       )}
@@ -237,9 +242,18 @@ export default function MapPage() {
       {/* Chat Bot */}
       <ChatBot />
 
-      {/* Analytics Dashboard */}
-      {showAnalytics && (
-        <AnalyticsDashboard onClose={() => setShowAnalytics(false)} />
+      {/* Location Insights */}
+      {showInsights && (
+        <LocationInsights 
+          onClose={() => setShowInsights(false)} 
+          selectedLocation={aiResponse ? {
+            lat: aiResponse.coordinates?.lat || 0,
+            lng: aiResponse.coordinates?.lng || 0,
+            query: aiResponse.query,
+            response: aiResponse.response,
+            relevantPropertyIds: aiResponse.relevantPropertyIds
+          } : undefined}
+        />
       )}
     </div>
   );
