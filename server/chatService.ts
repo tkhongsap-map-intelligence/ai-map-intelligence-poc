@@ -12,16 +12,26 @@ interface ConversationHistory {
 }
 
 class ChatService {
-  private client: AzureOpenAI;
+  private client: AzureOpenAI | null = null;
   private conversations: Map<string, ConversationHistory> = new Map();
+  private isConfigured: boolean = false;
 
   constructor() {
-    // Initialize Azure OpenAI client
-    this.client = new AzureOpenAI({
-      apiKey: process.env.AZURE_OPENAI_API_KEY,
-      endpoint: process.env.AZURE_OPENAI_ENDPOINT,
-      apiVersion: "2025-01-01-preview",
-    });
+    // Initialize Azure OpenAI client only if credentials are available
+    const apiKey = process.env.AZURE_OPENAI_API_KEY;
+    const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
+    
+    if (apiKey && endpoint) {
+      this.client = new AzureOpenAI({
+        apiKey,
+        endpoint,
+        apiVersion: "2025-01-01-preview",
+      });
+      this.isConfigured = true;
+    } else {
+      console.warn('Azure OpenAI credentials not found. Chat functionality will be limited.');
+      this.isConfigured = false;
+    }
   }
 
   private generateConversationId(): string {
@@ -73,24 +83,31 @@ Please provide helpful, accurate responses about real estate matters. Keep respo
         timestamp: new Date()
       });
 
-      // Prepare messages for Azure OpenAI
-      const messages = [
-        { role: 'system' as const, content: this.getSystemPrompt() },
-        ...conversation.messages.map(msg => ({
-          role: msg.role as 'user' | 'assistant',
-          content: msg.content
-        }))
-      ];
+      let assistantResponse: string;
 
-      // Create response using Azure OpenAI
-      const response = await this.client.chat.completions.create({
-        model: "gpt-4.1-mini",
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 1000,
-      });
+      if (!this.isConfigured || !this.client) {
+        // Fallback response when API keys are not available
+        assistantResponse = "I'm sorry, but the AI chat service is not currently configured. Please contact the administrator to set up the Azure OpenAI API keys. In the meantime, you can still use the property search and filtering features of the application.";
+      } else {
+        // Prepare messages for Azure OpenAI
+        const messages = [
+          { role: 'system' as const, content: this.getSystemPrompt() },
+          ...conversation.messages.map(msg => ({
+            role: msg.role as 'user' | 'assistant',
+            content: msg.content
+          }))
+        ];
 
-      const assistantResponse = response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
+        // Create response using Azure OpenAI
+        const response = await this.client.chat.completions.create({
+          model: "gpt-4.1-mini",
+          messages: messages,
+          temperature: 0.7,
+          max_tokens: 1000,
+        });
+
+        assistantResponse = response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
+      }
 
       // Add assistant response to conversation
       conversation.messages.push({
