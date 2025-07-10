@@ -70,8 +70,8 @@ export default function MapPage() {
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-gray-50">
       {/* Top Header Bar */}
-      <div className="absolute top-4 left-4 z-[1001] max-w-md">
-        <div className="bg-white/80 backdrop-blur-md border border-gray-200/50 rounded-xl px-4 py-2 shadow-lg">
+      <div className="absolute top-0 left-0 right-0 z-[1001]">
+        <div className="bg-white/30 backdrop-blur-sm border-b border-white/20 px-6 py-3">
           <div className="flex items-center space-x-3">
             {/* Map Pin Logo SVG */}
             <div className="w-8 h-8 flex items-center justify-center">
@@ -99,7 +99,7 @@ export default function MapPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
+      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
         <SearchBar 
           onAIResponse={handleAIResponse}
           onMapNavigation={mapNavigate ? mapNavigate : undefined}
