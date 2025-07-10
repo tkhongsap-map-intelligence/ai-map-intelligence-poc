@@ -71,13 +71,13 @@ export default function MapPage() {
     <div className="h-screen w-screen relative overflow-hidden bg-gray-50">
       {/* Top Header Bar */}
       <div className="absolute top-0 left-0 right-0 z-[1001]">
-        <div className="bg-white/30 backdrop-blur-sm border-b border-white/20 px-6 py-3">
+        <div className="bg-white/30 backdrop-blur-sm border-b border-white/20 px-6 py-2">
           <div className="flex items-center justify-between w-full">
             {/* Left Side - Logo and Title */}
             <div className="flex items-center space-x-4 flex-1 max-w-[60%]">
               {/* Large Map Pin Logo SVG */}
-              <div className="w-12 h-12 flex items-center justify-center">
-                <svg viewBox="0 0 64 64" className="w-10 h-10">
+              <div className="w-9 h-9 flex items-center justify-center">
+                <svg viewBox="0 0 64 64" className="w-7 h-7">
                   <defs>
                     <linearGradient id="pinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stopColor="#00f5ff" />
@@ -96,7 +96,7 @@ export default function MapPage() {
                   <circle cx="32" cy="26" r="4" fill="url(#pinGradient)" />
                 </svg>
               </div>
-              <h1 className="text-xl font-bold text-gray-800">AI Map Intelligent</h1>
+              <h1 className="text-lg font-bold text-gray-800">AI Map Intelligent</h1>
             </div>
 
             {/* Right Side - Navigation Menu */}
@@ -152,7 +152,7 @@ export default function MapPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="absolute top-20 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
+      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
         <SearchBar 
           onAIResponse={handleAIResponse}
           onMapNavigation={mapNavigate ? mapNavigate : undefined}
