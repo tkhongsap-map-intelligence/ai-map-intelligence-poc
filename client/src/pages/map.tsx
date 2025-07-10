@@ -72,28 +72,81 @@ export default function MapPage() {
       {/* Top Header Bar */}
       <div className="absolute top-0 left-0 right-0 z-[1001]">
         <div className="bg-white/30 backdrop-blur-sm border-b border-white/20 px-6 py-3">
-          <div className="flex items-center space-x-3">
-            {/* Map Pin Logo SVG */}
-            <div className="w-8 h-8 flex items-center justify-center">
-              <svg viewBox="0 0 24 24" className="w-6 h-6">
-                <defs>
-                  <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ef4444" />
-                    <stop offset="100%" stopColor="#dc2626" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
-                  fill="url(#mapGradient)"
-                />
-                <circle cx="12" cy="10" r="3" fill="white" />
-                {/* Map base */}
-                <rect x="2" y="18" width="20" height="3" rx="1" fill="#22c55e" opacity="0.8" />
-                <rect x="4" y="19" width="16" height="1" fill="#fbbf24" opacity="0.8" />
-                <rect x="6" y="20" width="12" height="1" fill="#60a5fa" opacity="0.8" />
-              </svg>
+          <div className="flex items-center justify-between w-full">
+            {/* Left Side - Logo and Title */}
+            <div className="flex items-center space-x-3">
+              {/* Map Pin Logo SVG */}
+              <div className="w-8 h-8 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-6 h-6">
+                  <defs>
+                    <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#ef4444" />
+                      <stop offset="100%" stopColor="#dc2626" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
+                    fill="url(#mapGradient)"
+                  />
+                  <circle cx="12" cy="10" r="3" fill="white" />
+                  {/* Map base */}
+                  <rect x="2" y="18" width="20" height="3" rx="1" fill="#22c55e" opacity="0.8" />
+                  <rect x="4" y="19" width="16" height="1" fill="#fbbf24" opacity="0.8" />
+                  <rect x="6" y="20" width="12" height="1" fill="#60a5fa" opacity="0.8" />
+                </svg>
+              </div>
+              <h1 className="text-lg font-semibold text-gray-800">AI Map Intelligent</h1>
             </div>
-            <h1 className="text-lg font-semibold text-gray-800">AI Map Intelligent</h1>
+
+            {/* Right Side - Additional Logo */}
+            <div className="flex items-center space-x-4">
+              {/* AI Brain Logo */}
+              <div className="w-8 h-8 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-6 h-6">
+                  <defs>
+                    <linearGradient id="brainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#3b82f6" />
+                      <stop offset="50%" stopColor="#6366f1" />
+                      <stop offset="100%" stopColor="#8b5cf6" />
+                    </linearGradient>
+                  </defs>
+                  {/* Brain shape */}
+                  <path
+                    d="M12 2C8.5 2 6 4.5 6 8c0 1.5.5 2.9 1.3 4C6.5 13 6 14.5 6 16c0 3.5 2.5 6 6 6s6-2.5 6-6c0-1.5-.5-3-1.3-4C17.5 10.9 18 9.5 18 8c0-3.5-2.5-6-6-6z"
+                    fill="url(#brainGradient)"
+                    opacity="0.8"
+                  />
+                  {/* Neural connections */}
+                  <circle cx="9" cy="8" r="1" fill="white" />
+                  <circle cx="15" cy="8" r="1" fill="white" />
+                  <circle cx="12" cy="12" r="1" fill="white" />
+                  <circle cx="9" cy="16" r="1" fill="white" />
+                  <circle cx="15" cy="16" r="1" fill="white" />
+                  {/* Connection lines */}
+                  <path d="M9 8 L12 12 L15 8 M9 16 L12 12 L15 16" stroke="white" strokeWidth="0.5" fill="none" />
+                </svg>
+              </div>
+
+              {/* Tech Logo */}
+              <div className="w-8 h-8 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-6 h-6">
+                  <defs>
+                    <linearGradient id="techGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#10b981" />
+                      <stop offset="100%" stopColor="#059669" />
+                    </linearGradient>
+                  </defs>
+                  {/* Gear/Tech icon */}
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                    fill="url(#techGradient)"
+                    opacity="0.8"
+                  />
+                  <circle cx="12" cy="12" r="3" fill="white" />
+                  <circle cx="12" cy="12" r="1.5" fill="url(#techGradient)" />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
       </div>
