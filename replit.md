@@ -11,6 +11,7 @@ This is a modern React-based real estate exploration application focused on Bang
 ✓ **Enhanced User Experience**: Auto-show insights panel when meaningful AI responses are received
 ✓ **Multi-tab Interface**: Implemented tabbed interface for overview, properties, transportation, and comparison data
 ✓ **Thai Language Integration**: All UI elements and AI responses optimized for Thai language users
+✓ **Property Filters Removal**: Simplified interface by removing complex property filtering system from sidebar
 
 ## User Preferences
 
@@ -59,7 +60,7 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 
 ### Property Management
 - **Property Types**: Support for offices, residential, restaurants, and land deeds
-- **Filtering System**: Multi-criteria property filtering (price, area, location, type)
+- **Simple Interface**: Clean, focused sidebar without complex filtering controls
 - **Property Details**: Comprehensive property information including Thai land deed data
 - **Location Deep Insights**: Comprehensive location analysis with property recommendations
 

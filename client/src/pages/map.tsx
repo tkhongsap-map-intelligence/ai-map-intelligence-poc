@@ -1,7 +1,7 @@
 import { useState } from "react";
 import LeafletMap from "@/components/map/LeafletMap";
 import SearchBar from "@/components/SearchBar";
-import PropertySidebar from "@/components/PropertySidebar";
+import SimpleSidebar from "@/components/SimpleSidebar";
 import PropertyModal from "@/components/PropertyModal";
 import LocationInsights from "@/components/LocationInsights";
 import AIReportCard from "@/components/AIReportCard";
@@ -9,7 +9,7 @@ import ChatBot from "@/components/ChatBot";
 import { Button } from "@/components/ui/button";
 import { BarChart3, Menu, X } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
-import type { Property, PropertyFilter } from "@shared/schema";
+import type { Property } from "@shared/schema";
 
 export default function MapPage() {
   const { data: properties, isLoading } = useProperties();
@@ -22,7 +22,6 @@ export default function MapPage() {
     relevantPropertyIds: number[];
     coordinates?: { lat: number; lng: number };
   } | null>(null);
-  const [filters, setFilters] = useState<PropertyFilter>({});
   const [filteredProperties, setFilteredProperties] = useState<Property[]>([]);
   const [mapNavigate, setMapNavigate] = useState<((coords: { lat: number; lng: number }, zoom?: number) => void) | null>(null);
 
@@ -53,67 +52,7 @@ export default function MapPage() {
     }
   };
 
-  const handleFilterChange = (newFilters: PropertyFilter) => {
-    setFilters(newFilters);
-    
-    if (!properties) return;
-    
-    let filtered = [...properties];
-    
-    if (newFilters.types && newFilters.types.length > 0) {
-      filtered = filtered.filter(p => newFilters.types!.includes(p.type as any));
-    }
-    
-    if (newFilters.priceMin !== undefined) {
-      filtered = filtered.filter(p => p.pricePerSqm >= newFilters.priceMin!);
-    }
-    
-    if (newFilters.priceMax !== undefined) {
-      filtered = filtered.filter(p => p.pricePerSqm <= newFilters.priceMax!);
-    }
-    
-    if (newFilters.areaMin !== undefined) {
-      filtered = filtered.filter(p => p.area >= newFilters.areaMin!);
-    }
-    
-    if (newFilters.areaMax !== undefined) {
-      filtered = filtered.filter(p => p.area <= newFilters.areaMax!);
-    }
-    
-    if (newFilters.nearBts && newFilters.nearBts.length > 0) {
-      filtered = filtered.filter(p => 
-        p.nearestBts && newFilters.nearBts!.includes(p.nearestBts)
-      );
-    }
-    
-    // กรองตามจังหวัด
-    if (newFilters.provinces && newFilters.provinces.length > 0) {
-      filtered = filtered.filter(p => 
-        p.province && newFilters.provinces!.includes(p.province)
-      );
-    }
-    
-    // กรองตามอำเภอ
-    if (newFilters.areas && newFilters.areas.length > 0) {
-      filtered = filtered.filter(p => {
-        if (!p.address) return false;
-        const addressParts = p.address.split(', ');
-        if (addressParts.length >= 2) {
-          const district = addressParts[1]; // อำเภอ
-          return newFilters.areas!.includes(district);
-        }
-        return false;
-      });
-    }
-    
-    setFilteredProperties(filtered);
-  };
 
-  const clearFilters = () => {
-    setFilters({});
-    setFilteredProperties([]);
-    setAIResponse(null);
-  };
 
   const displayProperties = filteredProperties.length > 0 ? filteredProperties : properties || [];
 
@@ -176,11 +115,12 @@ export default function MapPage() {
       <div className={`absolute left-4 top-20 bottom-4 z-[999] w-80 transition-transform duration-300 ${
         showSidebar ? 'translate-x-0' : '-translate-x-full'
       } md:translate-x-0`}>
-        <PropertySidebar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onClearFilters={clearFilters}
+        <SimpleSidebar
           properties={properties || []}
+          aiResponse={aiResponse}
+          onCloseAIResponse={() => setAIResponse(null)}
+          onAIResponse={handleAIResponse}
+          onMapNavigation={(coords, zoom) => mapNavigate?.(coords, zoom)}
         />
       </div>
 
