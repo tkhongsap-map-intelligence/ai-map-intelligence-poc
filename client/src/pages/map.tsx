@@ -98,52 +98,51 @@ export default function MapPage() {
               <h1 className="text-lg font-semibold text-gray-800">AI Map Intelligent</h1>
             </div>
 
-            {/* Right Side - Additional Logo */}
-            <div className="flex items-center space-x-4">
-              {/* AI Brain Logo */}
-              <div className="w-8 h-8 flex items-center justify-center">
-                <svg viewBox="0 0 24 24" className="w-6 h-6">
-                  <defs>
-                    <linearGradient id="brainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#3b82f6" />
-                      <stop offset="50%" stopColor="#6366f1" />
-                      <stop offset="100%" stopColor="#8b5cf6" />
-                    </linearGradient>
-                  </defs>
-                  {/* Brain shape */}
-                  <path
-                    d="M12 2C8.5 2 6 4.5 6 8c0 1.5.5 2.9 1.3 4C6.5 13 6 14.5 6 16c0 3.5 2.5 6 6 6s6-2.5 6-6c0-1.5-.5-3-1.3-4C17.5 10.9 18 9.5 18 8c0-3.5-2.5-6-6-6z"
-                    fill="url(#brainGradient)"
-                    opacity="0.8"
-                  />
-                  {/* Neural connections */}
-                  <circle cx="9" cy="8" r="1" fill="white" />
-                  <circle cx="15" cy="8" r="1" fill="white" />
-                  <circle cx="12" cy="12" r="1" fill="white" />
-                  <circle cx="9" cy="16" r="1" fill="white" />
-                  <circle cx="15" cy="16" r="1" fill="white" />
-                  {/* Connection lines */}
-                  <path d="M9 8 L12 12 L15 8 M9 16 L12 12 L15 16" stroke="white" strokeWidth="0.5" fill="none" />
-                </svg>
-              </div>
+            {/* Right Side - Navigation Menu */}
+            <div className="flex items-center space-x-6">
+              {/* Navigation Links */}
+              <nav className="hidden md:flex items-center space-x-6">
+                <a href="#" className="text-gray-700 hover:text-gray-900 font-medium transition-colors">
+                  Home
+                </a>
+                <a href="#" className="text-gray-700 hover:text-gray-900 font-medium transition-colors">
+                  About
+                </a>
+                <a href="#" className="text-gray-700 hover:text-gray-900 font-medium transition-colors">
+                  Contact
+                </a>
+              </nav>
 
-              {/* Tech Logo */}
-              <div className="w-8 h-8 flex items-center justify-center">
+              {/* Hamburger Menu Icon */}
+              <button className="w-8 h-8 flex items-center justify-center md:hidden">
+                <svg viewBox="0 0 24 24" className="w-6 h-6">
+                  <path
+                    d="M3 6h18M3 12h18M3 18h18"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="text-gray-700"
+                  />
+                </svg>
+              </button>
+
+              {/* Desktop Menu Icon */}
+              <div className="hidden md:flex w-8 h-8 items-center justify-center">
                 <svg viewBox="0 0 24 24" className="w-6 h-6">
                   <defs>
-                    <linearGradient id="techGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#059669" />
+                    <linearGradient id="menuGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#374151" />
+                      <stop offset="100%" stopColor="#6b7280" />
                     </linearGradient>
                   </defs>
-                  {/* Gear/Tech icon */}
                   <path
-                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                    fill="url(#techGradient)"
-                    opacity="0.8"
+                    d="M3 6h18M3 12h18M3 18h18"
+                    stroke="url(#menuGradient)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
-                  <circle cx="12" cy="12" r="3" fill="white" />
-                  <circle cx="12" cy="12" r="1.5" fill="url(#techGradient)" />
                 </svg>
               </div>
             </div>
