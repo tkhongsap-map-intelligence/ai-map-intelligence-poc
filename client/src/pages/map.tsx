@@ -77,27 +77,23 @@ export default function MapPage() {
             <div className="flex items-center space-x-4 flex-1 max-w-[60%]">
               {/* Large Map Pin Logo SVG */}
               <div className="w-12 h-12 flex items-center justify-center">
-                <svg viewBox="0 0 24 24" className="w-10 h-10">
+                <svg viewBox="0 0 64 64" className="w-10 h-10">
                   <defs>
-                    <linearGradient id="newMapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <linearGradient id="pinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stopColor="#00f5ff" />
-                      <stop offset="50%" stopColor="#00d4ff" />
-                      <stop offset="100%" stopColor="#0099ff" />
+                      <stop offset="50%" stopColor="#00e5ff" />
+                      <stop offset="100%" stopColor="#00bcd4" />
                     </linearGradient>
                   </defs>
-                  {/* Outer circle */}
-                  <circle cx="12" cy="10" r="8" fill="none" stroke="url(#newMapGradient)" strokeWidth="2" />
-                  {/* Inner circle */}
-                  <circle cx="12" cy="10" r="3" fill="none" stroke="url(#newMapGradient)" strokeWidth="2" />
-                  {/* Pin point */}
+                  {/* Main pin shape */}
                   <path
-                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
-                    fill="none"
-                    stroke="url(#newMapGradient)"
-                    strokeWidth="2"
+                    d="M32 8C22.06 8 14 16.06 14 26c0 15 18 30 18 30s18-15 18-30c0-9.94-8.06-18-18-18z"
+                    fill="url(#pinGradient)"
                   />
-                  {/* Center dot */}
-                  <circle cx="12" cy="9" r="1.5" fill="url(#newMapGradient)" />
+                  {/* Inner circle (white) */}
+                  <circle cx="32" cy="26" r="8" fill="white" />
+                  {/* Inner dot */}
+                  <circle cx="32" cy="26" r="4" fill="url(#pinGradient)" />
                 </svg>
               </div>
               <h1 className="text-xl font-bold text-gray-800">AI Map Intelligent</h1>
