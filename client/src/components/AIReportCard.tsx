@@ -100,7 +100,7 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
                 </div>
                 <div>
                   <h3 className="font-bold text-gray-800 text-lg">AI Map Intelligent</h3>
-                  <p className="text-xs text-gray-500">Online Claude 4.0 Sonnet</p>
+                  <p className="text-xs text-gray-500">Online GPT-4.1 Mini</p>
                 </div>
               </div>
             </div>
@@ -133,7 +133,7 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
             </Badge>
             <Badge className="bg-blue-100 text-blue-700 border-blue-200 font-medium">
               <TrendingUp className="h-3 w-3 mr-1" />
-              Claude 4.0 Sonnet
+              GPT-4.1 Mini
             </Badge>
           </div>
         </CardHeader>
