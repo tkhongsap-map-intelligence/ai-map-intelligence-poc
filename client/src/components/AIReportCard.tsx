@@ -125,17 +125,7 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
             </div>
           </div>
 
-          {/* Performance Badges */}
-          <div className="flex gap-2 mb-3">
-            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 font-medium">
-              <Star className="h-3 w-3 mr-1" />
-              {relevantPropertyIds.length} Properties
-            </Badge>
-            <Badge className="bg-blue-100 text-blue-700 border-blue-200 font-medium">
-              <TrendingUp className="h-3 w-3 mr-1" />
-              GPT-4.1 Mini
-            </Badge>
-          </div>
+
         </CardHeader>
 
         <CardContent className="p-0 h-full overflow-hidden">
