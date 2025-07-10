@@ -99,8 +99,8 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
                   <Bot className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-800 text-lg">AI Property Analysis</h3>
-                  <p className="text-xs text-gray-500">Bangkok Real Estate Intelligence</p>
+                  <h3 className="font-bold text-gray-800 text-lg">AI Map Intelligent</h3>
+                  <p className="text-xs text-gray-500">Online Claude 4.0 Sonnet</p>
                 </div>
               </div>
             </div>
@@ -133,7 +133,7 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
             </Badge>
             <Badge className="bg-blue-100 text-blue-700 border-blue-200 font-medium">
               <TrendingUp className="h-3 w-3 mr-1" />
-              AI Powered
+              Claude 4.0 Sonnet
             </Badge>
           </div>
         </CardHeader>
