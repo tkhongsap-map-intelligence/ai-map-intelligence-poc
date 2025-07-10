@@ -74,28 +74,33 @@ export default function MapPage() {
         <div className="bg-white/30 backdrop-blur-sm border-b border-white/20 px-6 py-3">
           <div className="flex items-center justify-between w-full">
             {/* Left Side - Logo and Title */}
-            <div className="flex items-center space-x-3">
-              {/* Map Pin Logo SVG */}
-              <div className="w-8 h-8 flex items-center justify-center">
-                <svg viewBox="0 0 24 24" className="w-6 h-6">
+            <div className="flex items-center space-x-4 flex-1 max-w-[60%]">
+              {/* Large Map Pin Logo SVG */}
+              <div className="w-12 h-12 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-10 h-10">
                   <defs>
-                    <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#ef4444" />
-                      <stop offset="100%" stopColor="#dc2626" />
+                    <linearGradient id="newMapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#00f5ff" />
+                      <stop offset="50%" stopColor="#00d4ff" />
+                      <stop offset="100%" stopColor="#0099ff" />
                     </linearGradient>
                   </defs>
+                  {/* Outer circle */}
+                  <circle cx="12" cy="10" r="8" fill="none" stroke="url(#newMapGradient)" strokeWidth="2" />
+                  {/* Inner circle */}
+                  <circle cx="12" cy="10" r="3" fill="none" stroke="url(#newMapGradient)" strokeWidth="2" />
+                  {/* Pin point */}
                   <path
-                    d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
-                    fill="url(#mapGradient)"
+                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+                    fill="none"
+                    stroke="url(#newMapGradient)"
+                    strokeWidth="2"
                   />
-                  <circle cx="12" cy="10" r="3" fill="white" />
-                  {/* Map base */}
-                  <rect x="2" y="18" width="20" height="3" rx="1" fill="#22c55e" opacity="0.8" />
-                  <rect x="4" y="19" width="16" height="1" fill="#fbbf24" opacity="0.8" />
-                  <rect x="6" y="20" width="12" height="1" fill="#60a5fa" opacity="0.8" />
+                  {/* Center dot */}
+                  <circle cx="12" cy="9" r="1.5" fill="url(#newMapGradient)" />
                 </svg>
               </div>
-              <h1 className="text-lg font-semibold text-gray-800">AI Map Intelligent</h1>
+              <h1 className="text-xl font-bold text-gray-800">AI Map Intelligent</h1>
             </div>
 
             {/* Right Side - Navigation Menu */}
