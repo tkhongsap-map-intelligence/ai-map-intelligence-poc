@@ -179,7 +179,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                 </div>
 
-                <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+                <ScrollArea className="flex-1 px-4 py-6" ref={scrollAreaRef}>
                   <div className="space-y-4">
                     {messages.map((message, index) => (
                       <div key={message.id} className="space-y-2">
@@ -251,7 +251,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                 </ScrollArea>
                 
-                <div className="p-4 border-t bg-white">
+                <div className="px-4 py-3 border-t bg-white">
                   <div className="flex space-x-2">
                     <Input
                       value={inputMessage}
