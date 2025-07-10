@@ -140,8 +140,8 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                     <Bot className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-semibold">AI Property Analysis</CardTitle>
-                    <p className="text-sm text-blue-100">Bangkok Real Estate Intelligence</p>
+                    <CardTitle className="text-lg font-semibold">AI Map Intelligent</CardTitle>
+                    <p className="text-sm text-blue-100">Power by TCCtechnology</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -170,7 +170,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   <div className="flex items-center space-x-4">
                     <div className="flex items-center space-x-2">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs text-gray-600">0 Properties</span>
+                      <span className="text-xs text-gray-600">Online</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Zap className="h-3 w-3 text-blue-500" />
