@@ -18,7 +18,7 @@ export default function AIResponsePanel({ query, response, onClose }: AIResponse
             <div className="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-full flex items-center justify-center">
               <Bot className="text-white h-4 w-4" />
             </div>
-            <h3 className="font-medium text-gray-800">AI Analysis</h3>
+            <h3 className="font-medium text-gray-800">AI Map Intelligent</h3>
           </div>
           <Button
             variant="ghost"
@@ -56,15 +56,7 @@ export default function AIResponsePanel({ query, response, onClose }: AIResponse
           </div>
         </div>
 
-        {/* Response badges could be added here based on additional data */}
-        <div className="flex flex-wrap gap-2 pt-2">
-          <Badge variant="secondary" className="text-xs">
-            AI-Powered Analysis
-          </Badge>
-          <Badge variant="outline" className="text-xs">
-            Real-time Data
-          </Badge>
-        </div>
+
       </CardContent>
     </Card>
   );
