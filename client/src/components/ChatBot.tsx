@@ -133,7 +133,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
             transition={{ duration: 0.2 }}
             className="mb-4"
           >
-            <Card className="w-96 h-[500px] bg-white shadow-2xl border-0 rounded-xl overflow-hidden">
+            <Card className="w-96 h-[500px] bg-white shadow-2xl border-0 rounded-xl overflow-hidden flex flex-col">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
@@ -179,7 +179,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                 </div>
 
-                <ScrollArea className="flex-1 px-4 py-6" ref={scrollAreaRef}>
+                <ScrollArea className="flex-1 px-4 py-4" ref={scrollAreaRef}>
                   <div className="space-y-4">
                     {messages.map((message, index) => (
                       <div key={message.id} className="space-y-2">
@@ -251,7 +251,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                 </ScrollArea>
                 
-                <div className="px-4 py-3 border-t bg-white">
+                <div className="px-4 py-4 border-t bg-white mt-auto">
                   <div className="flex space-x-2">
                     <Input
                       value={inputMessage}
