@@ -115,30 +115,7 @@ export default function MapPage() {
         />
       </div>
 
-      {/* Map Controls */}
-      <div className="absolute top-20 right-4 z-[999] space-y-2">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setShowInsights(!showInsights)}
-          className="bg-white shadow-lg"
-        >
-          <BarChart3 className="h-4 w-4" />
-        </Button>
-      </div>
 
-      {/* Insights Toggle Button */}
-      {!showInsights && (
-        <div className="absolute bottom-4 right-4 z-[999]">
-          <Button
-            onClick={() => setShowInsights(true)}
-            className="bg-primary text-white shadow-lg hover:bg-blue-700"
-          >
-            <BarChart3 className="h-4 w-4 mr-2" />
-            ข้อมูลเชิงลึก
-          </Button>
-        </div>
-      )}
 
       {/* AI Report Card - Draggable */}
       {aiResponse && (
