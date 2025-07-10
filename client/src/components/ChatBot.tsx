@@ -212,22 +212,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                           </div>
                         )}
                         
-                        {!message.isUser && index === messages.length - 1 && (
-                          <div className="flex justify-start">
-                            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 max-w-[85%]">
-                              <div className="flex items-center space-x-2">
-                                <div className="flex space-x-1">
-                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                                </div>
-                                <span className="text-xs text-blue-600 font-medium">ครอบคลุม</span>
-                              </div>
-                            </div>
-                          </div>
-                        )}
+
                       </div>
                     ))}
                     
