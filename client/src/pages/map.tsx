@@ -99,30 +99,9 @@ export default function MapPage() {
         </div>
       </div>
 
-      {/* Mobile Menu Toggle */}
-      <div className="absolute top-4 left-4 z-[1001] md:hidden">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setShowSidebar(!showSidebar)}
-          className="bg-white shadow-lg"
-        >
-          {showSidebar ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </Button>
-      </div>
 
-      {/* Sidebar */}
-      <div className={`absolute left-4 top-20 bottom-4 z-[999] w-80 transition-transform duration-300 ${
-        showSidebar ? 'translate-x-0' : '-translate-x-full'
-      } md:translate-x-0`}>
-        <SimpleSidebar
-          properties={properties || []}
-          aiResponse={aiResponse}
-          onCloseAIResponse={() => setAIResponse(null)}
-          onAIResponse={handleAIResponse}
-          onMapNavigation={(coords, zoom) => mapNavigate?.(coords, zoom)}
-        />
-      </div>
+
+
 
       {/* Map */}
       <div className="w-full h-full">
