@@ -69,6 +69,35 @@ export default function MapPage() {
 
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-gray-50">
+      {/* Top Header Bar */}
+      <div className="absolute top-4 left-4 z-[1001] max-w-md">
+        <div className="bg-white/80 backdrop-blur-md border border-gray-200/50 rounded-xl px-4 py-2 shadow-lg">
+          <div className="flex items-center space-x-3">
+            {/* Map Pin Logo SVG */}
+            <div className="w-8 h-8 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" className="w-6 h-6">
+                <defs>
+                  <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ef4444" />
+                    <stop offset="100%" stopColor="#dc2626" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
+                  fill="url(#mapGradient)"
+                />
+                <circle cx="12" cy="10" r="3" fill="white" />
+                {/* Map base */}
+                <rect x="2" y="18" width="20" height="3" rx="1" fill="#22c55e" opacity="0.8" />
+                <rect x="4" y="19" width="16" height="1" fill="#fbbf24" opacity="0.8" />
+                <rect x="6" y="20" width="12" height="1" fill="#60a5fa" opacity="0.8" />
+              </svg>
+            </div>
+            <h1 className="text-lg font-semibold text-gray-800">AI Map Intelligent</h1>
+          </div>
+        </div>
+      </div>
+
       {/* Search Bar */}
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-[1000] w-full max-w-2xl px-4">
         <SearchBar 
