@@ -26,7 +26,7 @@ class ChatService {
       this.client = new AzureOpenAI({
         apiKey,
         endpoint,
-        apiVersion: "2025-01-01-preview", // Back to stable API version
+        apiVersion: "preview", // Use preview API version for Responses API
       });
       this.isConfigured = true;
     } else {
@@ -65,9 +65,8 @@ class ChatService {
     try {
       let conversation: ConversationHistory;
       
-      if (conversationId && conversationId.trim() !== "" && this.conversations.has(conversationId)) {
+      if (conversationId && this.conversations.has(conversationId)) {
         conversation = this.conversations.get(conversationId)!;
-        console.log(`[ChatService] ✅ Using existing conversation: ${conversationId} with ${conversation.messages.length} messages`);
       } else {
         // Create new conversation
         const newConversationId = this.generateConversationId();
@@ -78,7 +77,6 @@ class ChatService {
           lastUpdated: new Date()
         };
         this.conversations.set(newConversationId, conversation);
-        console.log(`[ChatService] 🆕 Created new conversation: ${newConversationId} (requested: ${conversationId})`);
       }
 
       // Add user message to conversation
@@ -94,32 +92,35 @@ class ChatService {
         // Fallback response when API keys are not available
         assistantResponse = "I'm sorry, but the AI chat service is not currently configured. Please contact the administrator to set up the Azure OpenAI API keys. In the meantime, you can still use the property search and filtering features of the application.";
       } else {
-        // Prepare messages for Azure OpenAI chat completions with conversation history
-        const messages = [
-          { role: 'system' as const, content: this.getSystemPrompt() },
-          // Include conversation history excluding the current user message (it will be added by the API)
-          ...conversation.messages.map(msg => ({
-            role: msg.role as 'user' | 'assistant',
-            content: msg.content
-          }))
-        ];
-
-        // Create response using chat completions with conversation chaining
-        const openaiResponse = await this.client.chat.completions.create({
+        // Use new Responses API with chaining
+        let responseOptions: any = {
           model: "gpt-4.1-mini",
-          messages: messages,
           temperature: 0.7,
-          max_tokens: 1000,
-          // Use conversation ID as user identifier for better chaining
-          user: conversation.id,
-        });
+          max_output_tokens: 1000,
+        };
 
-        assistantResponse = openaiResponse.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
-        
-        // Store response ID for chaining if available
-        if (openaiResponse.id) {
-          conversation.previousResponseId = openaiResponse.id;
+        if (conversation.previousResponseId) {
+          // Chain response - continue from previous response
+          responseOptions.previous_response_id = conversation.previousResponseId;
+          responseOptions.input = userMessage;
+        } else {
+          // First response - include system prompt and conversation history
+          const conversationInput = this.getSystemPrompt() + "\n\n" + 
+            conversation.messages.map(msg => 
+              `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`
+            ).join('\n') + 
+            `\nUser: ${userMessage}`;
+          
+          responseOptions.input = conversationInput;
         }
+
+        // Create response using new Responses API
+        const response = await this.client.responses.create(responseOptions);
+        
+        // Store the response ID for chaining
+        conversation.previousResponseId = response.id;
+        
+        assistantResponse = response.output_text || "I'm sorry, I couldn't generate a response.";
       }
 
       // Add assistant response to conversation

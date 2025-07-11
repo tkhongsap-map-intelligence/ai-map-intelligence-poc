@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { AISearchRequest } from "@shared/schema";
-import { getApiUrl, API_ENDPOINTS } from "@/config/api";
 
 interface AISearchResponse {
   response: string;
@@ -16,7 +15,7 @@ interface AISearchResponse {
 export function useAISearch() {
   return useMutation<AISearchResponse, Error, AISearchRequest>({
     mutationFn: async (data: AISearchRequest) => {
-      const response = await apiRequest("POST", getApiUrl(API_ENDPOINTS.SEARCH), data);
+      const response = await apiRequest("POST", "/api/search", data);
       return await response.json();
     },
   });

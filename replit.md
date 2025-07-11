@@ -12,10 +12,6 @@ This is a modern React-based real estate exploration application focused on Bang
 ✓ **Multi-tab Interface**: Implemented tabbed interface for overview, properties, transportation, and comparison data
 ✓ **Thai Language Integration**: All UI elements and AI responses optimized for Thai language users
 ✓ **Property Filters Removal**: Simplified interface by removing complex property filtering system from sidebar
-✓ **Azure OpenAI Integration**: Fixed authentication issues and configured Azure OpenAI API with proper credentials
-✓ **Backend Stabilization**: Resolved Node.js backend connectivity issues and ensured consistent API responses
-✓ **Conversation Chaining**: Implemented proper conversation history management with response chaining for continuous AI dialogue
-✓ **Memory Management**: Enhanced chat service with conversation persistence and automatic cleanup of old conversations
 
 ## User Preferences
 

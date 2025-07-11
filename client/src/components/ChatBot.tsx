@@ -7,7 +7,6 @@ import { Minimize2, Send, MessageCircle, Bot, Expand, X, Briefcase, Zap, Star } 
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { getApiUrl, API_ENDPOINTS } from "@/config/api";
 
 interface Message {
   id: string;
@@ -74,10 +73,10 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
     try {
       const response = await apiRequest(
         "POST",
-        getApiUrl(API_ENDPOINTS.CHAT),
+        "/api/chat",
         {
           message: inputMessage,
-          conversationId: conversationId || undefined
+          conversationId: conversationId
         }
       );
 
@@ -142,9 +141,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                   <div>
                     <CardTitle className="text-lg font-semibold">AI Map Intelligent</CardTitle>
-                    <p className="text-sm text-blue-100">
-                      {conversationId ? `สนทนาต่อเนื่อง • GPT-4.1 Mini` : 'Online GPT-4.1 Mini'}
-                    </p>
+                    <p className="text-sm text-blue-100">Online GPT-4.1 Mini</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
