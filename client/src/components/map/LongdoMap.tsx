@@ -138,55 +138,7 @@ export default function LongdoMap({
         </button>
       </div>
 
-      {/* Location List */}
-      {locations.length > 0 && (
-        <div className="absolute bottom-4 left-4 max-w-sm z-20">
-          <div className="bg-white/90 backdrop-blur-sm rounded-lg shadow-lg border border-gray-200 p-3">
-            <div className="text-sm font-medium mb-2 text-gray-700">
-              Locations ({locations.length})
-            </div>
-            <div className="max-h-32 overflow-y-auto space-y-1">
-              {locations.slice(0, 5).map((location) => (
-                <div
-                  key={location.id}
-                  className={`p-2 rounded cursor-pointer transition-colors ${
-                    selectedLocation?.id === location.id
-                      ? "bg-blue-100 border border-blue-300"
-                      : "bg-white/80 hover:bg-white/90 border border-gray-200"
-                  }`}
-                  onClick={() => {
-                    if (onLocationSelect) {
-                      onLocationSelect(location);
-                    }
-                    const lat = parseFloat(location.lat);
-                    const lng = parseFloat(location.lng);
-                    if (!isNaN(lat) && !isNaN(lng)) {
-                      navigateToCoords({ lat, lng }, 16);
-                    }
-                  }}
-                >
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-sm truncate text-gray-800">
-                        {location.name}
-                      </div>
-                      <div className="text-xs text-gray-500 truncate">
-                        {location.lat}, {location.lng}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-              {locations.length > 5 && (
-                <div className="text-xs text-gray-500 text-center p-2">
-                  ... and {locations.length - 5} more locations
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 }
