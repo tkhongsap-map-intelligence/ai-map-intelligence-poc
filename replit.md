@@ -6,10 +6,12 @@ This is a modern React-based real estate exploration application focused on Bang
 
 ## Recent Changes (July 2025)
 
-✓ **AI Prompt Optimization**: Updated AI prompts to focus on intelligent map interface rather than sales-oriented approach
-✓ **Location Deep Insights**: Replaced Market Analytics with comprehensive location analysis showing property details, transportation, and comparative data
-✓ **Enhanced User Experience**: Auto-show insights panel when meaningful AI responses are received
-✓ **Multi-tab Interface**: Implemented tabbed interface for overview, properties, transportation, and comparison data
+✓ **Azure OpenAI Integration**: Successfully migrated from OpenAI to Azure OpenAI service with automatic model detection
+✓ **Multi-Model Support**: Implemented fallback system supporting gpt-4o, gpt-4o-mini, gpt-4, gpt-35-turbo, and gpt-3.5-turbo models
+✓ **Enhanced AI Chat**: Upgraded conversation system with proper Azure OpenAI integration and Thai language support
+✓ **Improved AI Search**: Enhanced property search with JSON response format and accurate Thai language responses
+✓ **Robust Error Handling**: Added comprehensive error handling for Azure OpenAI API calls with model fallbacks
+✓ **API Optimization**: Streamlined API calls with efficient model selection and proper response parsing
 ✓ **Thai Language Integration**: All UI elements and AI responses optimized for Thai language users
 ✓ **Property Filters Removal**: Simplified interface by removing complex property filtering system from sidebar
 
@@ -52,10 +54,12 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 - **Navigation**: Programmatic map navigation and zoom controls
 
 ### AI-Powered Search (Intelligent Map Interface)
+- **Azure OpenAI Integration**: Production-ready Azure OpenAI service with automatic model detection
+- **Multi-Model Fallback**: Support for gpt-4o, gpt-4o-mini, gpt-4, gpt-35-turbo, and gpt-3.5-turbo models
 - **Database-Focused AI**: AI acts as intelligent database interface for precise property queries
 - **Spatial Analysis**: Advanced coordinate-based analysis and property relationships
-- **Factual Responses**: Emphasis on accurate, database-driven information rather than sales-oriented content
-- **Thai Language Support**: Native Thai language processing for local market
+- **Factual Responses**: Emphasis on accurate, database-driven information with JSON response format
+- **Thai Language Support**: Native Thai language processing for local market with proper response formatting
 - **RAG-Ready Architecture**: Prompt design optimized for future RAG integration
 
 ### Property Management

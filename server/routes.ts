@@ -98,7 +98,7 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
       const azureClient = new AzureOpenAI({
         apiKey: process.env.AZURE_OPENAI_API_KEY,
         endpoint: process.env.AZURE_OPENAI_ENDPOINT,
-        apiVersion: "preview", // Use preview API version for Responses API
+        apiVersion: "2024-02-01", // Use stable API version for chat completions
       });
 
       // Prepare comprehensive input for Responses API
@@ -147,22 +147,49 @@ ${locationContext}
 
 USER QUERY: ${query}`;
 
-      // Using new Responses API with GPT-4.1-mini
-      const response = await azureClient.responses.create({
-        model: "gpt-4.1-mini",
-        input: systemPrompt,
-        temperature: 0.7,
-        max_output_tokens: 1000,
-      });
+      // Using chat completions API - try different deployment names
+      const modelNames = ["gpt-4o", "gpt-4o-mini", "gpt-4", "gpt-35-turbo", "gpt-3.5-turbo"];
+      let completion = null;
+      let lastError = null;
+
+      for (const modelName of modelNames) {
+        try {
+          completion = await azureClient.chat.completions.create({
+            model: modelName,
+            messages: [
+              {
+                role: "system",
+                content: systemPrompt
+              },
+              {
+                role: "user",
+                content: query
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 1000,
+            response_format: { type: "json_object" }
+          });
+          console.log(`AI Search: Successfully connected with model: ${modelName}`);
+          break;
+        } catch (error) {
+          lastError = error;
+          console.log(`AI Search: Failed to connect with model: ${modelName}`);
+        }
+      }
+
+      if (!completion) {
+        throw lastError || new Error("All model attempts failed");
+      }
 
       // Parse response as JSON
       let aiResponse;
       try {
-        aiResponse = JSON.parse(response.output_text || "{}");
+        aiResponse = JSON.parse(completion.choices[0].message.content || "{}");
       } catch (error) {
         // If JSON parsing fails, create a structured response
         aiResponse = {
-          response: response.output_text || "ไม่สามารถประมวลผลคำถามได้",
+          response: completion.choices[0].message.content || "ไม่สามารถประมวลผลคำถามได้",
           relevantPropertyIds: [],
           summary: null
         };
