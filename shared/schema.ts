@@ -36,6 +36,24 @@ export const aiQueries = pgTable("ai_queries", {
   propertyIds: text("property_ids"), // JSON array of property IDs
 });
 
+export const pointsOfInterest = pgTable("points_of_interest", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'poi', 'wikipedia'
+  lat: decimal("lat", { precision: 10, scale: 8 }),
+  lng: decimal("lng", { precision: 11, scale: 8 }),
+  address: text("address"),
+  tel: text("tel"),
+  category: text("category"),
+  link: text("link"),
+  tags: text("tags"),
+  description: text("description"),
+  summary: text("summary"),
+  sourceFile: text("source_file"),
+  sourceType: text("source_type"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertPropertySchema = createInsertSchema(properties).omit({
   id: true,
 });
@@ -44,10 +62,17 @@ export const insertAIQuerySchema = createInsertSchema(aiQueries).omit({
   id: true,
 });
 
+export const insertPOISchema = createInsertSchema(pointsOfInterest).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertProperty = z.infer<typeof insertPropertySchema>;
 export type Property = typeof properties.$inferSelect;
 export type InsertAIQuery = z.infer<typeof insertAIQuerySchema>;
 export type AIQuery = typeof aiQueries.$inferSelect;
+export type InsertPOI = z.infer<typeof insertPOISchema>;
+export type POI = typeof pointsOfInterest.$inferSelect;
 
 // Filter schemas
 export const propertyFilterSchema = z.object({
@@ -71,3 +96,12 @@ export const aiSearchSchema = z.object({
 });
 
 export type AISearchRequest = z.infer<typeof aiSearchSchema>;
+
+// POI search schema
+export const poiSearchSchema = z.object({
+  query: z.string().min(1),
+  category: z.string().optional(),
+  type: z.string().optional(),
+});
+
+export type POISearchRequest = z.infer<typeof poiSearchSchema>;

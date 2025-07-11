@@ -1,4 +1,6 @@
-import { Property, InsertProperty, AIQuery, InsertAIQuery } from "@shared/schema";
+import { Property, InsertProperty, AIQuery, InsertAIQuery, POI, InsertPOI } from "@shared/schema";
+import { readFile } from "fs/promises";
+import { join } from "path";
 
 export interface IStorage {
   // Property methods
@@ -20,6 +22,13 @@ export interface IStorage {
   // AI Query methods
   createAIQuery(query: InsertAIQuery): Promise<AIQuery>;
   getRecentAIQueries(limit: number): Promise<AIQuery[]>;
+  
+  // POI methods
+  getAllPOIs(): Promise<POI[]>;
+  getPOI(id: number): Promise<POI | undefined>;
+  searchPOIs(query: string): Promise<POI[]>;
+  getPOIsByCategory(category: string): Promise<POI[]>;
+  getNearbyPOIs(lat: number, lng: number, radiusKm: number): Promise<POI[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -234,7 +243,28 @@ export class MemStorage implements IStorage {
 
   async createProperty(insertProperty: InsertProperty): Promise<Property> {
     const id = this.currentPropertyId++;
-    const property: Property = { ...insertProperty, id };
+    const property: Property = { 
+      ...insertProperty, 
+      id,
+      nearestBts: insertProperty.nearestBts || null,
+      btsDistance: insertProperty.btsDistance || null,
+      amenities: insertProperty.amenities || null,
+      province: insertProperty.province || null,
+      subDistrict: insertProperty.subDistrict || null,
+      district: insertProperty.district || null,
+      furnishing: insertProperty.furnishing || null,
+      developer: insertProperty.developer || null,
+      ownership: insertProperty.ownership || null,
+      sourceFile: insertProperty.sourceFile || null,
+      sourceType: insertProperty.sourceType || null,
+      mapUrl: insertProperty.mapUrl || null,
+      landDeedNumber: insertProperty.landDeedNumber || null,
+      surveyPage: insertProperty.surveyPage || null,
+      landNumber: insertProperty.landNumber || null,
+      landArea: insertProperty.landArea || null,
+      assessedPrice: insertProperty.assessedPrice || null,
+      coordinates: insertProperty.coordinates || null
+    };
     this.properties.set(id, property);
     return property;
   }
@@ -317,6 +347,118 @@ export class MemStorage implements IStorage {
     const queries = Array.from(this.aiQueries.values());
     return queries.slice(-limit).reverse();
   }
+
+  // POI methods - stubbed for MemStorage
+  async getAllPOIs(): Promise<POI[]> {
+    return [];
+  }
+
+  async getPOI(id: number): Promise<POI | undefined> {
+    return undefined;
+  }
+
+  async searchPOIs(query: string): Promise<POI[]> {
+    return [];
+  }
+
+  async getPOIsByCategory(category: string): Promise<POI[]> {
+    return [];
+  }
+
+  async getNearbyPOIs(lat: number, lng: number, radiusKm: number): Promise<POI[]> {
+    return [];
+  }
 }
 
-export const storage = new MemStorage();
+// Database-based storage with POI support
+import { db } from './db';
+import { eq, sql, like, or } from 'drizzle-orm';
+import { pointsOfInterest } from '@shared/schema';
+
+export class DatabaseStorage implements IStorage {
+  // Property methods - delegated to MemStorage for now
+  private memStorage = new MemStorage();
+
+  async getAllProperties(): Promise<Property[]> {
+    return this.memStorage.getAllProperties();
+  }
+
+  async getProperty(id: number): Promise<Property | undefined> {
+    return this.memStorage.getProperty(id);
+  }
+
+  async createProperty(property: InsertProperty): Promise<Property> {
+    return this.memStorage.createProperty(property);
+  }
+
+  async getPropertiesByFilter(filter: any): Promise<Property[]> {
+    return this.memStorage.getPropertiesByFilter(filter);
+  }
+
+  async createAIQuery(query: InsertAIQuery): Promise<AIQuery> {
+    return this.memStorage.createAIQuery(query);
+  }
+
+  async getRecentAIQueries(limit: number): Promise<AIQuery[]> {
+    return this.memStorage.getRecentAIQueries(limit);
+  }
+
+  // POI methods - using database
+  async getAllPOIs(): Promise<POI[]> {
+    return await db.select().from(pointsOfInterest);
+  }
+
+  async getPOI(id: number): Promise<POI | undefined> {
+    const [poi] = await db.select().from(pointsOfInterest).where(eq(pointsOfInterest.id, id));
+    return poi || undefined;
+  }
+
+  async searchPOIs(query: string): Promise<POI[]> {
+    const searchTerm = `%${query}%`;
+    return await db.select().from(pointsOfInterest).where(
+      or(
+        like(pointsOfInterest.name, searchTerm),
+        like(pointsOfInterest.description, searchTerm),
+        like(pointsOfInterest.address, searchTerm),
+        like(pointsOfInterest.tags, searchTerm)
+      )
+    );
+  }
+
+  async getPOIsByCategory(category: string): Promise<POI[]> {
+    return await db.select().from(pointsOfInterest).where(
+      or(
+        eq(pointsOfInterest.category, category),
+        like(pointsOfInterest.tags, `%${category}%`)
+      )
+    );
+  }
+
+  async getNearbyPOIs(lat: number, lng: number, radiusKm: number): Promise<POI[]> {
+    // Use Haversine formula for distance calculation
+    const pois = await db.select().from(pointsOfInterest).where(
+      sql`${pointsOfInterest.lat} IS NOT NULL AND ${pointsOfInterest.lng} IS NOT NULL`
+    );
+    
+    return pois.filter(poi => {
+      if (!poi.lat || !poi.lng) return false;
+      const poiLat = parseFloat(poi.lat);
+      const poiLng = parseFloat(poi.lng);
+      const distance = this.calculateDistance(lat, lng, poiLat, poiLng);
+      return distance <= radiusKm;
+    });
+  }
+
+  private calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLng/2) * Math.sin(dLng/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  }
+}
+
+export const storage = new DatabaseStorage();

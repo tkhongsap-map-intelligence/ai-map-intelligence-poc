@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { propertyFilterSchema, aiSearchSchema } from "@shared/schema";
+import { propertyFilterSchema, aiSearchSchema, poiSearchSchema } from "@shared/schema";
 import { AzureOpenAI } from "openai";
 import { chatService } from "./chatService";
+import { weatherService } from "./weatherService";
 
 
 
@@ -51,8 +52,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { query } = aiSearchSchema.parse(req.body);
       
-      // Get all properties for context
+      // Get all properties and POIs for context
       const allProperties = await storage.getAllProperties();
+      const allPOIs = await storage.getAllPOIs();
       
       // Create context for AI with geographical data
       const propertyContext = allProperties.map(p => ({
@@ -106,6 +108,9 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
 
 ฐานข้อมูลอสังหาริมทรัพย์ที่มีอยู่:
 ${JSON.stringify(propertyContext)}
+
+ฐานข้อมูลสถานที่สำคัญ (POI):
+${JSON.stringify(allPOIs)}
 ${locationContext}
 
 หลักการตอบคำถาม:
@@ -130,8 +135,9 @@ ${locationContext}
 
 รูปแบบการตอบ JSON:
 {
-  "response": "คำตอบที่ตรงประเด็นและมีข้อมูลที่เป็นประโยชน์",
+  "response": "คำตอบที่ตรงประเด็นและมีข้อมูลที่เป็นประโยชน์ พร้อมพิกัดถ้าเป็นคำถามเกี่ยวกับสถานที่",
   "relevantPropertyIds": [รายการ ID อสังหาริมทรัพย์ที่เกี่ยวข้อง],
+  "coordinates": {"lat": พิกัดละติจูด, "lng": พิกัดลองจิจูด}, // หากเป็นคำถามเกี่ยวกับสถานที่
   "summary": {
     "count": จำนวน,
     "averagePrice": ราคาเฉลี่ย,
@@ -326,6 +332,115 @@ USER QUERY: ${query}`;
     } catch (error) {
       console.error("Chat deletion error:", error);
       res.status(500).json({ message: "Failed to delete conversation" });
+    }
+  });
+
+  // POI API endpoints
+  app.get("/api/pois", async (req, res) => {
+    try {
+      const pois = await storage.getAllPOIs();
+      res.json(pois);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch POIs" });
+    }
+  });
+
+  app.get("/api/pois/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const poi = await storage.getPOI(id);
+      
+      if (!poi) {
+        return res.status(404).json({ message: "POI not found" });
+      }
+      
+      res.json(poi);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch POI" });
+    }
+  });
+
+  app.post("/api/pois/search", async (req, res) => {
+    try {
+      const { query, category, type } = poiSearchSchema.parse(req.body);
+      
+      let pois = await storage.searchPOIs(query);
+      
+      if (category) {
+        pois = pois.filter(poi => poi.category === category || (poi.tags && poi.tags.includes(category)));
+      }
+      
+      if (type) {
+        pois = pois.filter(poi => poi.type === type);
+      }
+      
+      res.json(pois);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to search POIs" });
+    }
+  });
+
+  app.get("/api/pois/nearby/:lat/:lng", async (req, res) => {
+    try {
+      const lat = parseFloat(req.params.lat);
+      const lng = parseFloat(req.params.lng);
+      const radius = parseFloat(req.query.radius as string) || 2; // Default 2km radius
+      
+      if (isNaN(lat) || isNaN(lng)) {
+        return res.status(400).json({ message: "Invalid coordinates" });
+      }
+      
+      const pois = await storage.getNearbyPOIs(lat, lng, radius);
+      res.json(pois);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch nearby POIs" });
+    }
+  });
+
+  app.get("/api/pois/category/:category", async (req, res) => {
+    try {
+      const category = req.params.category;
+      const pois = await storage.getPOIsByCategory(category);
+      res.json(pois);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch POIs by category" });
+    }
+  });
+
+  // Weather API endpoints
+  app.get("/api/weather/:lat/:lng", async (req, res) => {
+    try {
+      const lat = parseFloat(req.params.lat);
+      const lng = parseFloat(req.params.lng);
+      
+      if (isNaN(lat) || isNaN(lng)) {
+        return res.status(400).json({ message: "Invalid coordinates" });
+      }
+      
+      const weatherData = await weatherService.getWeatherData(lat, lng);
+      
+      if (!weatherData) {
+        return res.status(404).json({ message: "Weather data not available" });
+      }
+      
+      res.json(weatherData);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch weather data" });
+    }
+  });
+
+  app.post("/api/weather/multiple", async (req, res) => {
+    try {
+      const { coordinates } = req.body;
+      
+      if (!Array.isArray(coordinates)) {
+        return res.status(400).json({ message: "Invalid coordinates format" });
+      }
+      
+      const weatherData = await weatherService.getMultipleLocationWeather(coordinates);
+      res.json(weatherData);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch weather data" });
     }
   });
 
