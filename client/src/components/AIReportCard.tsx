@@ -75,12 +75,13 @@ export default function AIReportCard({ query, response, relevantPropertyIds, onC
   return (
     <div 
       ref={cardRef}
-      className="fixed z-[2000]"
+      className="fixed z-[1002]"
       style={{
         left: `${position.x}px`,
         top: `${position.y}px`,
         width: `${size.width}px`,
         height: `${size.height}px`,
+        pointerEvents: 'auto', // Allow interactions only on the card itself
       }}
     >
       <Card className="h-full shadow-2xl border border-gray-200/50 bg-white/98 backdrop-blur-md rounded-xl overflow-hidden">

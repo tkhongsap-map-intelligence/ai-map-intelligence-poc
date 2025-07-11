@@ -124,38 +124,51 @@ export default function LocationInsights({ onClose, selectedLocation }: Location
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <Card className="w-full max-w-4xl max-h-[90vh] m-4">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-center h-64">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                <p className="text-gray-600">กำลังวิเคราะห์ข้อมูลพื้นที่...</p>
+      <>
+        <div className="fixed inset-0 bg-black/50 z-[1001]" style={{ pointerEvents: 'none' }} />
+        <div className="fixed inset-0 flex items-center justify-center z-[1002]" style={{ pointerEvents: 'none' }}>
+          <Card className="w-full max-w-4xl max-h-[90vh] m-4" style={{ pointerEvents: 'auto' }}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-center h-64">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                  <p className="text-gray-600">กำลังวิเคราะห์ข้อมูลพื้นที่...</p>
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </div>
+      </>
     );
   }
 
   if (!locationData || !selectedLocation) {
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <Card className="w-full max-w-4xl max-h-[90vh] m-4">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-center h-64">
-              <p className="text-gray-600">ไม่พบข้อมูลสำหรับตำแหน่งนี้</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <>
+        <div className="fixed inset-0 bg-black/50 z-[1001]" style={{ pointerEvents: 'none' }} />
+        <div className="fixed inset-0 flex items-center justify-center z-[1002]" style={{ pointerEvents: 'none' }}>
+          <Card className="w-full max-w-4xl max-h-[90vh] m-4" style={{ pointerEvents: 'auto' }}>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-center h-64">
+                <p className="text-gray-600">ไม่พบข้อมูลสำหรับตำแหน่งนี้</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <Card className="w-full max-w-4xl max-h-[90vh] m-4 flex flex-col">
+    <>
+      {/* Backdrop that doesn't block map interactions */}
+      <div 
+        className="fixed inset-0 bg-black/50 z-[1001]" 
+        style={{ pointerEvents: 'none' }}
+      />
+      {/* Modal content */}
+      <div className="fixed inset-0 flex items-center justify-center z-[1002]" style={{ pointerEvents: 'none' }}>
+        <Card className="w-full max-w-4xl max-h-[90vh] m-4 flex flex-col" style={{ pointerEvents: 'auto' }}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 border-b">
           <CardTitle className="text-xl font-bold flex items-center gap-2">
             <MapPin className="h-5 w-5 text-blue-600" />
@@ -362,7 +375,8 @@ export default function LocationInsights({ onClose, selectedLocation }: Location
             </TabsContent>
           </Tabs>
         </CardContent>
-      </Card>
-    </div>
+        </Card>
+      </div>
+    </>
   );
 }
