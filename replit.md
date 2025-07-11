@@ -1,8 +1,8 @@
-# Sathorn Real Estate Explorer
+# AI Map Intelligent
 
 ## Overview
 
-This is a modern React-based real estate exploration application focused on Bangkok's Sathorn district. The application combines AI-powered property search with interactive mapping capabilities to help users discover and analyze real estate opportunities including offices, residential properties, restaurants, and land deeds.
+This is a modern React-based intelligent mapping application for Bangkok, Thailand. The application combines AI-powered location search with interactive mapping capabilities, featuring dual map providers (OpenStreetMap and Longdo Map) and RAG (Retrieval-Augmented Generation) technology for intelligent geographical queries and location analysis.
 
 ## Recent Changes (July 2025)
 
@@ -23,7 +23,8 @@ This is a modern React-based real estate exploration application focused on Bang
 
 Preferred communication style: Simple, everyday language.
 Language: Thai language support for UI elements and AI responses.
-Project Focus: Intelligent map with AI Q&A functionality, designed for future RAG integration.
+Project Focus: Intelligent map application with AI-powered location search and dual map provider support.
+Architecture: RAG Process implemented for intelligent geographical queries.
 
 ## System Architecture
 
@@ -72,10 +73,10 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 - **Fallback System**: Robust fallback search system for reliable operation during AI API rate limits
 
 ### Property Management
-- **Property Types**: Support for offices, residential, restaurants, and land deeds
-- **Simple Interface**: Clean, focused sidebar without complex filtering controls
-- **Property Details**: Comprehensive property information including Thai land deed data
-- **Location Deep Insights**: Comprehensive location analysis with property recommendations
+- **Location Types**: Support for various location types including offices, residential, restaurants, and land data
+- **Simple Interface**: Clean, focused sidebar for location search and AI responses
+- **Location Details**: Comprehensive location information with geographical data
+- **Location Deep Insights**: Comprehensive location analysis with AI-powered recommendations
 
 ### User Interface Components
 - **Responsive Design**: Mobile-first approach with adaptive layouts
@@ -85,12 +86,12 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 
 ## Data Flow
 
-1. **Property Data Loading**: JSON land deed files are parsed and loaded into PostgreSQL
+1. **Location Data Loading**: JSON geographical data files are parsed and loaded into PostgreSQL
 2. **User Interaction**: Users interact with map markers or use AI search
-3. **AI Processing**: Natural language queries are processed by Azure OpenAI API
-4. **Database Queries**: Filtered property data is retrieved using Drizzle ORM
+3. **RAG Processing**: Natural language queries trigger database search followed by Azure OpenAI processing
+4. **Database Queries**: Filtered location data is retrieved using Drizzle ORM
 5. **Real-time Updates**: React Query manages caching and real-time data updates
-6. **Map Rendering**: Leaflet renders property markers with dynamic highlighting
+6. **Map Rendering**: Dual map providers (OpenStreetMap/Longdo) render location markers with dynamic highlighting
 
 ## External Dependencies
 
@@ -133,4 +134,4 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 - **tsconfig.json**: TypeScript configuration for monorepo structure
 - **tailwind.config.ts**: Styling configuration with custom theme
 
-The application follows a modern full-stack architecture with emphasis on type safety, developer experience, and real-time user interactions. The AI integration acts as an intelligent map interface that provides database-driven property information, designed for future RAG integration while maintaining precise, factual responses for spatial property analysis.
+The application follows a modern full-stack architecture with emphasis on type safety, developer experience, and real-time user interactions. The AI integration acts as an intelligent map interface that provides database-driven location information using RAG technology, maintaining precise, factual responses for spatial geographical analysis with dual map provider support.

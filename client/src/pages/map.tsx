@@ -64,7 +64,7 @@ export default function MapPage() {
       <div className="h-screen w-screen flex items-center justify-center bg-gray-50">
         <div className="loading-pulse text-center">
           <BarChart3 className="h-12 w-12 mx-auto mb-4 text-primary" />
-          <p className="text-gray-600">Loading Sathorn properties...</p>
+          <p className="text-gray-600">Loading map locations...</p>
         </div>
       </div>
     );
@@ -207,9 +207,9 @@ export default function MapPage() {
           />
         ) : (
           <LongdoMap
-            properties={displayProperties}
-            selectedProperty={selectedProperty}
-            onPropertySelect={handlePropertySelect}
+            locations={displayProperties}
+            selectedLocation={selectedProperty}
+            onLocationSelect={handlePropertySelect}
             center={aiResponse?.coordinates || { lat: 13.7563, lng: 100.5018 }}
             onNavigate={setMapNavigate}
           />
