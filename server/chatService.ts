@@ -26,7 +26,7 @@ class ChatService {
       this.client = new AzureOpenAI({
         apiKey,
         endpoint,
-        apiVersion: "preview", // Use preview API version for Responses API
+        apiVersion: "2025-01-01-preview", // Back to stable API version
       });
       this.isConfigured = true;
     } else {
@@ -92,35 +92,24 @@ class ChatService {
         // Fallback response when API keys are not available
         assistantResponse = "I'm sorry, but the AI chat service is not currently configured. Please contact the administrator to set up the Azure OpenAI API keys. In the meantime, you can still use the property search and filtering features of the application.";
       } else {
-        // Use new Responses API with chaining
-        let responseOptions: any = {
+        // Prepare messages for Azure OpenAI chat completions
+        const messages = [
+          { role: 'system' as const, content: this.getSystemPrompt() },
+          ...conversation.messages.map(msg => ({
+            role: msg.role as 'user' | 'assistant',
+            content: msg.content
+          }))
+        ];
+
+        // Create response using chat completions
+        const response = await this.client.chat.completions.create({
           model: "gpt-4.1-mini",
+          messages: messages,
           temperature: 0.7,
-          max_output_tokens: 1000,
-        };
+          max_tokens: 1000,
+        });
 
-        if (conversation.previousResponseId) {
-          // Chain response - continue from previous response
-          responseOptions.previous_response_id = conversation.previousResponseId;
-          responseOptions.input = userMessage;
-        } else {
-          // First response - include system prompt and conversation history
-          const conversationInput = this.getSystemPrompt() + "\n\n" + 
-            conversation.messages.map(msg => 
-              `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`
-            ).join('\n') + 
-            `\nUser: ${userMessage}`;
-          
-          responseOptions.input = conversationInput;
-        }
-
-        // Create response using new Responses API
-        const response = await this.client.responses.create(responseOptions);
-        
-        // Store the response ID for chaining
-        conversation.previousResponseId = response.id;
-        
-        assistantResponse = response.output_text || "I'm sorry, I couldn't generate a response.";
+        assistantResponse = response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
       }
 
       // Add assistant response to conversation

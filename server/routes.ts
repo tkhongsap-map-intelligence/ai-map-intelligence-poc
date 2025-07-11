@@ -94,15 +94,20 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
         `;
       }
 
-      // Initialize Azure OpenAI client with preview API version
+      // Initialize Azure OpenAI client
       const azureClient = new AzureOpenAI({
         apiKey: process.env.AZURE_OPENAI_API_KEY,
         endpoint: process.env.AZURE_OPENAI_ENDPOINT,
-        apiVersion: "preview", // Use preview API version for Responses API
+        apiVersion: "2025-01-01-preview",
       });
 
-      // Prepare comprehensive input for Responses API
-      const systemPrompt = `You are an intelligent map AI assistant that provides precise, factual information about Bangkok's real estate properties. Your role is to act as a knowledgeable database interface that helps users understand locations, properties, and spatial relationships.
+      // Using GPT-4.1-mini - the newest OpenAI model for enhanced performance
+      const completion = await azureClient.chat.completions.create({
+        model: "gpt-4.1-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are an intelligent map AI assistant that provides precise, factual information about Bangkok's real estate properties. Your role is to act as a knowledgeable database interface that helps users understand locations, properties, and spatial relationships.
 
 ฐานข้อมูลอสังหาริมทรัพย์ที่มีอยู่:
 ${JSON.stringify(propertyContext)}
@@ -143,30 +148,19 @@ ${locationContext}
 - ราคา: ₿350,000 (มีคอมม่า)
 - พื้นที่: 1,200 ตร.ม.
 - ระยะทาง: 150 ม. หรือ 1.2 กม.
-- ตอบเป็นภาษาไทยหากคำถามเป็นภาษาไทย
-
-USER QUERY: ${query}`;
-
-      // Using new Responses API with GPT-4.1-mini
-      const response = await azureClient.responses.create({
-        model: "gpt-4.1-mini",
-        input: systemPrompt,
+- ตอบเป็นภาษาไทยหากคำถามเป็นภาษาไทย`
+          },
+          {
+            role: "user",
+            content: query
+          }
+        ],
+        response_format: { type: "json_object" },
         temperature: 0.7,
-        max_output_tokens: 1000,
+        max_tokens: 1000,
       });
 
-      // Parse response as JSON
-      let aiResponse;
-      try {
-        aiResponse = JSON.parse(response.output_text || "{}");
-      } catch (error) {
-        // If JSON parsing fails, create a structured response
-        aiResponse = {
-          response: response.output_text || "ไม่สามารถประมวลผลคำถามได้",
-          relevantPropertyIds: [],
-          summary: null
-        };
-      }
+      const aiResponse = JSON.parse(completion.choices[0].message.content || "{}");
       
       // Store the query and response
       await storage.createAIQuery({
