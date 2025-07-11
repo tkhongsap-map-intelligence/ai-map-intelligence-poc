@@ -5,6 +5,7 @@ import { propertyFilterSchema, aiSearchSchema, poiSearchSchema } from "@shared/s
 import { AzureOpenAI } from "openai";
 import { chatService } from "./chatService";
 import { weatherService } from "./weatherService";
+import { longdoService } from "./longdoService";
 import { registerSimpleSearch } from "./simpleSearch";
 
 // Fallback response function for when Azure API is unavailable
@@ -460,6 +461,43 @@ USER QUERY: ${query}`;
     } catch (error) {
       console.error("Chat deletion error:", error);
       res.status(500).json({ message: "Failed to delete conversation" });
+    }
+  });
+
+  // Longdo Map configuration endpoint
+  app.get("/api/longdo/config", async (req, res) => {
+    try {
+      const config = await longdoService.getApiInfo();
+      res.json(config);
+    } catch (error) {
+      console.error("Longdo config error:", error);
+      res.status(500).json({ error: "Failed to get Longdo configuration" });
+    }
+  });
+
+  // Longdo Map URL endpoint
+  app.get("/api/longdo/map-url", async (req, res) => {
+    try {
+      const { lat, lng, zoom, locations } = req.query;
+      
+      const latitude = parseFloat(lat as string) || 13.7563;
+      const longitude = parseFloat(lng as string) || 100.5018;
+      const mapZoom = parseInt(zoom as string) || 12;
+      
+      let parsedLocations: Array<{lat: string, lng: string, name: string}> = [];
+      if (locations && typeof locations === 'string') {
+        try {
+          parsedLocations = JSON.parse(locations);
+        } catch (e) {
+          console.warn("Failed to parse locations:", e);
+        }
+      }
+      
+      const mapUrl = longdoService.getEmbedUrl(latitude, longitude, mapZoom, parsedLocations);
+      res.json({ url: mapUrl });
+    } catch (error) {
+      console.error("Longdo map URL error:", error);
+      res.status(500).json({ error: "Failed to generate map URL" });
     }
   });
 

@@ -51,25 +51,49 @@ export default function LongdoMap({
     }
   }, [onNavigate]);
 
-  // Generate map URL with markers - Using Google Maps as fallback since Longdo Map has URL issues
+  // Generate map URL using backend API
   const mapUrl = useMemo(() => {
-    // Use Google Maps embed as a more reliable alternative
-    const baseUrl = "https://www.google.com/maps/embed/v1/view";
-    const apiKey = "AIzaSyBFw0Qbyq9zTFTd-tUY6dF2FpZKQYWdASI"; // Public demo key
-    
     const params = new URLSearchParams({
-      key: apiKey,
-      center: `${currentCenter.lat},${currentCenter.lng}`,
-      zoom: currentZoom.toString(),
-      language: 'th'
+      lat: currentCenter.lat.toString(),
+      lng: currentCenter.lng.toString(),
+      zoom: currentZoom.toString()
     });
     
-    return `${baseUrl}?${params.toString()}`;
-  }, [currentCenter, currentZoom]);
+    // Add locations if available
+    if (locations.length > 0) {
+      const locationsData = locations.slice(0, 8).map(location => ({
+        lat: location.lat,
+        lng: location.lng,
+        name: location.name
+      }));
+      params.append('locations', JSON.stringify(locationsData));
+    }
+    
+    return `/api/longdo/map-url?${params.toString()}`;
+  }, [currentCenter, currentZoom, locations]);
+
+  // Fetch actual map URL from backend
+  const [actualMapUrl, setActualMapUrl] = useState<string>('');
+  
+  useEffect(() => {
+    const fetchMapUrl = async () => {
+      try {
+        const response = await fetch(mapUrl);
+        const data = await response.json();
+        setActualMapUrl(data.url);
+      } catch (error) {
+        console.error('Failed to fetch map URL:', error);
+        // Fallback to basic Longdo map
+        setActualMapUrl(`https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`);
+      }
+    };
+    
+    fetchMapUrl();
+  }, [mapUrl, currentCenter, currentZoom]);
 
   const handleOpenInLongdo = () => {
-    // Open in Google Maps with current coordinates
-    const url = `https://www.google.com/maps/@${currentCenter.lat},${currentCenter.lng},${currentZoom}z`;
+    // Open in Longdo Map with current coordinates
+    const url = `https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`;
     window.open(url, '_blank');
   };
 
@@ -82,7 +106,7 @@ export default function LongdoMap({
           <div className="absolute inset-0 flex items-center justify-center bg-gray-100 bg-opacity-75 z-10">
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-              <p className="text-sm text-gray-600">Loading Thailand Map...</p>
+              <p className="text-sm text-gray-600">Loading Longdo Map...</p>
             </div>
           </div>
         )}
@@ -108,9 +132,9 @@ export default function LongdoMap({
 
         {/* Longdo Map Iframe */}
         <iframe
-          src={mapUrl}
+          src={actualMapUrl || `https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`}
           className="w-full h-full border-0"
-          title="Thailand Map"
+          title="Longdo Map"
           style={{ minHeight: '400px' }}
           onLoad={() => {
             console.log('Map loaded successfully');
@@ -131,10 +155,10 @@ export default function LongdoMap({
         <button
           onClick={handleOpenInLongdo}
           className="bg-white hover:bg-gray-50 p-2 rounded-lg shadow-md border border-gray-200 flex items-center gap-2 text-sm font-medium text-gray-700"
-          title="Open in Google Maps"
+          title="Open in Longdo Map"
         >
           <ExternalLink className="h-4 w-4" />
-          <span className="hidden sm:inline">Open in Maps</span>
+          <span className="hidden sm:inline">Open in Longdo</span>
         </button>
       </div>
 
