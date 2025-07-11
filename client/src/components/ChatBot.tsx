@@ -142,7 +142,9 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
                   </div>
                   <div>
                     <CardTitle className="text-lg font-semibold">AI Map Intelligent</CardTitle>
-                    <p className="text-sm text-blue-100">Online GPT-4.1 Mini</p>
+                    <p className="text-sm text-blue-100">
+                      {conversationId ? `สนทนาต่อเนื่อง • GPT-4.1 Mini` : 'Online GPT-4.1 Mini'}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
