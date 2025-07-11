@@ -1,8 +1,8 @@
 // API Configuration
 export const API_CONFIG = {
-  // Use Node.js backend on port 5000 (default)
+  // Use Python backend on port 5000 (default)
   BASE_URL: import.meta.env.PROD ? '/api' : 'http://localhost:5000/api',
-  PYTHON_BASE_URL: import.meta.env.PROD ? '/api' : 'http://localhost:8000/api', // Python backend
+  PYTHON_BASE_URL: import.meta.env.PROD ? '/api' : 'http://localhost:5000/api', // Python backend (same as main)
   TIMEOUT: 30000,
 } as const;
 
@@ -17,6 +17,7 @@ export const API_ENDPOINTS = {
 
 // Helper to get full API URL
 export const getApiUrl = (endpoint: string, usePythonBackend = false) => {
-  const baseUrl = usePythonBackend ? API_CONFIG.PYTHON_BASE_URL : API_CONFIG.BASE_URL;
+  // Always use Python backend now
+  const baseUrl = API_CONFIG.BASE_URL;
   return `${baseUrl}${endpoint}`;
 };
