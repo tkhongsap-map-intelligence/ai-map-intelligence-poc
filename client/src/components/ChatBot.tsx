@@ -7,6 +7,7 @@ import { Minimize2, Send, MessageCircle, Bot, Expand, X, Briefcase, Zap, Star } 
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { getApiUrl, API_ENDPOINTS } from "@/config/api";
 
 interface Message {
   id: string;
@@ -73,7 +74,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
     try {
       const response = await apiRequest(
         "POST",
-        "/api/chat",
+        getApiUrl(API_ENDPOINTS.CHAT),
         {
           message: inputMessage,
           conversationId: conversationId
