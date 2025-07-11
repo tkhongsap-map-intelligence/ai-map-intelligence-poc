@@ -33,6 +33,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [lastResponseId, setLastResponseId] = useState<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -77,7 +78,8 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
         getApiUrl(API_ENDPOINTS.CHAT),
         {
           message: inputMessage,
-          conversationId: conversationId || undefined
+          conversation_id: conversationId || undefined,
+          previous_response_id: lastResponseId || undefined
         }
       );
 
@@ -93,9 +95,12 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
 
         setMessages(prev => [...prev, assistantMessage]);
         
-        // Store conversation ID for context
+        // Store conversation ID and response ID for chaining
         if (data.conversationId) {
           setConversationId(data.conversationId);
+        }
+        if (data.responseId) {
+          setLastResponseId(data.responseId);
         }
       } else {
         throw new Error("Failed to get response from AI");

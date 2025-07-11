@@ -39,9 +39,9 @@ async def lifespan(app: FastAPI):
         azure_client = AsyncAzureOpenAI(
             api_key=api_key,
             azure_endpoint=endpoint,
-            api_version="2025-01-01-preview"
+            api_version="preview"  # Use preview API for Responses API
         )
-        logger.info("Azure OpenAI client initialized successfully")
+        logger.info("Azure OpenAI client initialized successfully with Responses API")
     else:
         logger.warning("Azure OpenAI credentials not found. AI features will be limited.")
     
@@ -90,6 +90,7 @@ class AISearchRequest(BaseModel):
 class ChatMessage(BaseModel):
     message: str = Field(..., description="The chat message")
     conversation_id: Optional[str] = None
+    previous_response_id: Optional[str] = None
 
 
 class Property(BaseModel):
@@ -113,6 +114,7 @@ class MemoryStorage:
     def __init__(self):
         self.properties: List[Property] = []
         self.conversations: Dict[str, Dict] = {}
+        self.responses: Dict[str, Any] = {}  # Store Azure OpenAI response objects
         self.ai_queries: List[Dict] = []
         self.load_demo_data()
     
