@@ -71,7 +71,7 @@ export default function LongdoMap({
 
   // Navigation function
   const navigateToCoords = (coords: { lat: number; lng: number }, newZoom?: number) => {
-    if (coords.lat && coords.lng) {
+    if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
       setCurrentCenter(coords);
       if (newZoom) {
         setCurrentZoom(newZoom);

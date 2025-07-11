@@ -53,6 +53,11 @@ export default function MapPage() {
     if (response.relevantPropertyIds.length > 0) {
       setShowInsights(true);
     }
+    
+    // Navigate to coordinates if provided
+    if (response.coordinates && mapNavigate) {
+      mapNavigate(response.coordinates, 14);
+    }
   };
 
 
