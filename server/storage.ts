@@ -248,22 +248,17 @@ export class MemStorage implements IStorage {
       id,
       nearestBts: insertProperty.nearestBts || null,
       btsDistance: insertProperty.btsDistance || null,
-      amenities: insertProperty.amenities || null,
       province: insertProperty.province || null,
       subDistrict: insertProperty.subDistrict || null,
       district: insertProperty.district || null,
-      furnishing: insertProperty.furnishing || null,
-      developer: insertProperty.developer || null,
-      ownership: insertProperty.ownership || null,
       sourceFile: insertProperty.sourceFile || null,
-      sourceType: insertProperty.sourceType || null,
-      mapUrl: insertProperty.mapUrl || null,
       landDeedNumber: insertProperty.landDeedNumber || null,
       surveyPage: insertProperty.surveyPage || null,
       landNumber: insertProperty.landNumber || null,
       landArea: insertProperty.landArea || null,
       assessedPrice: insertProperty.assessedPrice || null,
-      coordinates: insertProperty.coordinates || null
+      coordinates: insertProperty.coordinates || null,
+      yearBuilt: insertProperty.yearBuilt || null
     };
     this.properties.set(id, property);
     return property;

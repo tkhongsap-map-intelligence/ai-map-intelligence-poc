@@ -5,6 +5,66 @@ import { propertyFilterSchema, aiSearchSchema, poiSearchSchema } from "@shared/s
 import { AzureOpenAI } from "openai";
 import { chatService } from "./chatService";
 import { weatherService } from "./weatherService";
+import { registerSimpleSearch } from "./simpleSearch";
+
+// Fallback response function for when Azure API is unavailable
+function createFallbackResponse(query: string, properties: any[], pois: any[]): any {
+  const lowerQuery = query.toLowerCase();
+  
+  // Search for POIs first
+  const matchingPOIs = pois.filter(poi => 
+    poi.name.toLowerCase().includes(lowerQuery) || 
+    (poi.description && poi.description.toLowerCase().includes(lowerQuery)) ||
+    (poi.address && poi.address.toLowerCase().includes(lowerQuery))
+  );
+  
+  // Search for properties
+  const matchingProperties = properties.filter(p => 
+    p.name.toLowerCase().includes(lowerQuery) || 
+    p.address.toLowerCase().includes(lowerQuery) ||
+    p.type.toLowerCase().includes(lowerQuery)
+  );
+  
+  let response = "";
+  let coordinates = null;
+  let relevantPropertyIds: number[] = [];
+  
+  if (matchingPOIs.length > 0) {
+    const poi = matchingPOIs[0];
+    response = `พบข้อมูล "${poi.name}" ที่ตำแหน่ง ${poi.address || 'ไม่ระบุที่อยู่'} `;
+    if (poi.lat && poi.lng) {
+      coordinates = { lat: parseFloat(poi.lat), lng: parseFloat(poi.lng) };
+      response += `พิกัด: ${poi.lat}, ${poi.lng}`;
+    }
+    if (poi.description) {
+      response += ` - ${poi.description}`;
+    }
+  } else if (matchingProperties.length > 0) {
+    const property = matchingProperties[0];
+    response = `พบอสังหาริมทรัพย์ "${property.name}" ประเภท ${property.type} ที่ ${property.address}`;
+    if (property.pricePerSqm) {
+      response += ` ราคา ฿${property.pricePerSqm.toLocaleString()}/ตร.ม.`;
+    }
+    relevantPropertyIds = [property.id];
+    coordinates = { lat: parseFloat(property.lat), lng: parseFloat(property.lng) };
+  } else {
+    response = "ไม่พบข้อมูลที่ตรงกับคำค้นหา กรุณาลองค้นหาด้วยคำสำคัญอื่น";
+  }
+  
+  return {
+    response,
+    relevantPropertyIds,
+    coordinates,
+    summary: matchingProperties.length > 0 ? {
+      count: matchingProperties.length,
+      averagePrice: matchingProperties.reduce((sum, p) => sum + p.pricePerSqm, 0) / matchingProperties.length,
+      priceRange: {
+        min: Math.min(...matchingProperties.map(p => p.pricePerSqm)),
+        max: Math.max(...matchingProperties.map(p => p.pricePerSqm))
+      }
+    } : null
+  };
+}
 
 
 
@@ -153,52 +213,76 @@ ${locationContext}
 
 USER QUERY: ${query}`;
 
-      // Using chat completions API - try different deployment names
+      // Using chat completions API - try different deployment names with retry logic
       const modelNames = ["gpt-4o", "gpt-4o-mini", "gpt-4", "gpt-35-turbo", "gpt-3.5-turbo"];
       let completion = null;
       let lastError = null;
 
-      for (const modelName of modelNames) {
-        try {
-          completion = await azureClient.chat.completions.create({
-            model: modelName,
-            messages: [
-              {
-                role: "system",
-                content: systemPrompt
-              },
-              {
-                role: "user",
-                content: query
-              }
-            ],
-            temperature: 0.7,
-            max_tokens: 1000,
-            response_format: { type: "json_object" }
-          });
-          console.log(`AI Search: Successfully connected with model: ${modelName}`);
-          break;
-        } catch (error) {
-          lastError = error;
-          console.log(`AI Search: Failed to connect with model: ${modelName}`);
+      // First try with a simple property-based response if Azure API is unavailable
+      let fallbackResponse = null;
+      
+      // Check if we should use fallback immediately (for testing or when API is consistently failing)
+      const shouldUseFallback = process.env.USE_FALLBACK_SEARCH === 'true' || false;
+      
+      if (shouldUseFallback) {
+        console.log("Using fallback search directly...");
+        fallbackResponse = createFallbackResponse(query, allProperties, allPOIs);
+      } else {
+        for (const modelName of modelNames) {
+          try {
+            completion = await azureClient.chat.completions.create({
+              model: modelName,
+              messages: [
+                {
+                  role: "system",
+                  content: systemPrompt
+                },
+                {
+                  role: "user",
+                  content: query
+                }
+              ],
+              temperature: 0.7,
+              max_tokens: 1000,
+              response_format: { type: "json_object" }
+            });
+            console.log(`AI Search: Successfully connected with model: ${modelName}`);
+            break;
+          } catch (error: any) {
+            lastError = error;
+            console.log(`AI Search: Failed to connect with model: ${modelName}`);
+            
+            // If rate limit error, create a fallback response
+            if (error.status === 429) {
+              console.log("Rate limit detected, creating fallback response...");
+              fallbackResponse = createFallbackResponse(query, allProperties, allPOIs);
+              break;
+            }
+          }
         }
       }
 
-      if (!completion) {
+      if (!completion && !fallbackResponse) {
         throw lastError || new Error("All model attempts failed");
       }
 
       // Parse response as JSON
       let aiResponse;
-      try {
-        aiResponse = JSON.parse(completion.choices[0].message.content || "{}");
-      } catch (error) {
-        // If JSON parsing fails, create a structured response
-        aiResponse = {
-          response: completion.choices[0].message.content || "ไม่สามารถประมวลผลคำถามได้",
-          relevantPropertyIds: [],
-          summary: null
-        };
+      
+      if (fallbackResponse) {
+        aiResponse = fallbackResponse;
+      } else {
+        try {
+          aiResponse = JSON.parse(completion.choices[0].message.content || "{}");
+        } catch (error) {
+          // If JSON parsing fails, create a structured response
+          aiResponse = {
+            response: completion.choices[0].message.content || "ไม่สามารถประมวลผลคำถามได้",
+            relevantPropertyIds: [],
+            coordinates: null,
+            summary: null
+          };
+        }
       }
       
       // Store the query and response
@@ -443,6 +527,9 @@ USER QUERY: ${query}`;
       res.status(500).json({ message: "Failed to fetch weather data" });
     }
   });
+
+  // Register simple search endpoint
+  registerSimpleSearch(app);
 
   const httpServer = createServer(app);
   return httpServer;
