@@ -10,29 +10,23 @@ async function throwIfResNotOk(res: Response) {
 export async function apiRequest(
   method: string,
   url: string,
-  data?: unknown,
+  data?: unknown | undefined,
 ): Promise<Response> {
-  const requestOptions: RequestInit = {
+  const res = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
-  };
-
-  if (data !== undefined && data !== null) {
-    requestOptions.body = JSON.stringify(data);
-  }
-
-  const res = await fetch(url, requestOptions);
+    body: data ? JSON.stringify(data) : undefined,
+  });
 
   await throwIfResNotOk(res);
   return res;
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
-
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
 }) => QueryFunction<T> =
-  ({ on401 }) =>
+  ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const res = await fetch(queryKey[0] as string, {
       headers: {
@@ -40,7 +34,7 @@ export const getQueryFn: <T>(options: {
       },
     });
 
-    if (on401 === "returnNull" && res.status === 401) {
+    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
       return null;
     }
 

@@ -2,20 +2,23 @@
 """
 Run Python FastAPI backend for AI Map Intelligent
 """
-
-import os
-import sys
 import uvicorn
+import os
+from pathlib import Path
 
-# Add current directory to Python path
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Add current directory to path
+import sys
+sys.path.append(str(Path(__file__).parent))
+
+# Import the FastAPI app
+from python_backend.main import app
 
 if __name__ == "__main__":
-    # Run the main backend
+    # Run the FastAPI server
     uvicorn.run(
-        "python-backend.main:app",
+        app,
         host="0.0.0.0",
-        port=5000,
+        port=8000,
         reload=True,
-        access_log=True
+        log_level="info"
     )

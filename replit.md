@@ -16,10 +16,6 @@ This is a modern React-based real estate exploration application focused on Bang
 ✓ **Backend Stabilization**: Resolved Node.js backend connectivity issues and ensured consistent API responses
 ✓ **Conversation Chaining**: Implemented proper conversation history management with response chaining for continuous AI dialogue
 ✓ **Memory Management**: Enhanced chat service with conversation persistence and automatic cleanup of old conversations
-✓ **Azure OpenAI Responses API**: Implemented proper response chaining using Azure OpenAI Responses API pattern with input/output chaining
-✓ **Python Backend Integration**: Created dedicated Python backend using FastAPI with proper Azure OpenAI Responses API implementation
-✓ **Full Python Backend Migration**: Migrated entire backend from Node.js/Express to Python/FastAPI with comprehensive API coverage
-✓ **Unified Architecture**: All backend functionality now handled by Python FastAPI server on port 5000
 
 ## User Preferences
 
@@ -38,11 +34,11 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 - **State Management**: React Query (@tanstack/react-query) for server state management
 
 ### Backend Architecture
-- **Runtime**: Python with FastAPI server
-- **Language**: Python with type hints and Pydantic models
-- **API Pattern**: RESTful API with JSON responses and automatic OpenAPI documentation
+- **Runtime**: Node.js with Express.js server
+- **Language**: TypeScript throughout the entire stack
+- **API Pattern**: RESTful API with JSON responses
 - **AI Integration**: Azure OpenAI API for intelligent property search and analysis with Thai language support
-- **Development**: Hot reload with Uvicorn and auto-reload enabled
+- **Development**: Hot reload with Vite middleware integration
 
 ### Data Storage Solutions
 - **Database**: PostgreSQL with Drizzle ORM

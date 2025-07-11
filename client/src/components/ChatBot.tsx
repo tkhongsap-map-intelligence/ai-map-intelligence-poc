@@ -33,7 +33,6 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [lastResponseId, setLastResponseId] = useState<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -73,21 +72,13 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
     setIsLoading(true);
 
     try {
-      const requestData = {
-        message: inputMessage.trim(),
-        conversation_id: conversationId || undefined,
-        previous_response_id: lastResponseId || undefined
-      };
-
-      console.log('Sending chat request:', requestData);
-      
-      const chatUrl = getApiUrl(API_ENDPOINTS.CHAT);
-      console.log('Chat URL:', chatUrl);
-      
       const response = await apiRequest(
         "POST",
-        chatUrl,
-        requestData
+        getApiUrl(API_ENDPOINTS.CHAT),
+        {
+          message: inputMessage,
+          conversationId: conversationId || undefined
+        }
       );
 
       if (response.ok) {
@@ -102,29 +93,15 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
 
         setMessages(prev => [...prev, assistantMessage]);
         
-        // Store conversation ID and response ID for chaining
+        // Store conversation ID for context
         if (data.conversationId) {
           setConversationId(data.conversationId);
-        }
-        if (data.responseId) {
-          setLastResponseId(data.responseId);
         }
       } else {
         throw new Error("Failed to get response from AI");
       }
     } catch (error) {
       console.error("Chat error:", error);
-      
-      // Add error message to chat
-      const errorMessage: Message = {
-        id: (Date.now() + 2).toString(),
-        text: "ขออภัยครับ เกิดข้อผิดพลาดในการสื่อสาร กรุณาลองใหม่อีกครั้ง",
-        isUser: false,
-        timestamp: new Date()
-      };
-      
-      setMessages(prev => [...prev, errorMessage]);
-      
       toast({
         title: "Error",
         description: "Failed to send message. Please try again.",
