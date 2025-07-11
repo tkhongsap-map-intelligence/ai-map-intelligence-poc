@@ -163,53 +163,97 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
         apiVersion: "2024-02-01", // Use stable API version for chat completions
       });
 
-      // Prepare comprehensive input for Responses API
-      const systemPrompt = `You are an intelligent map AI assistant that provides precise, factual information about Bangkok's real estate properties. Your role is to act as a knowledgeable database interface that helps users understand locations, properties, and spatial relationships.
+      // === RAG Process Implementation ===
+      // Step 1: Search and retrieve relevant data from PostgreSQL
+      const lowerQuery = query.toLowerCase();
+      
+      // Filter relevant properties using text search
+      const relevantProperties = allProperties.filter(p => 
+        p.name.toLowerCase().includes(lowerQuery) ||
+        p.address.toLowerCase().includes(lowerQuery) ||
+        p.type.toLowerCase().includes(lowerQuery) ||
+        (p.description && p.description.toLowerCase().includes(lowerQuery)) ||
+        (p.nearestBts && p.nearestBts.toLowerCase().includes(lowerQuery)) ||
+        (p.province && p.province.toLowerCase().includes(lowerQuery)) ||
+        (p.district && p.district.toLowerCase().includes(lowerQuery)) ||
+        (p.subDistrict && p.subDistrict.toLowerCase().includes(lowerQuery))
+      );
 
-ฐานข้อมูลอสังหาริมทรัพย์ที่มีอยู่:
-${JSON.stringify(propertyContext)}
+      // Filter relevant POIs using text search
+      const relevantPOIs = allPOIs.filter(poi => 
+        poi.name.toLowerCase().includes(lowerQuery) ||
+        (poi.address && poi.address.toLowerCase().includes(lowerQuery)) ||
+        (poi.description && poi.description.toLowerCase().includes(lowerQuery)) ||
+        (poi.tags && poi.tags.toLowerCase().includes(lowerQuery))
+      );
 
-ฐานข้อมูลสถานที่สำคัญ (POI):
-${JSON.stringify(allPOIs)}
-${locationContext}
+      // Step 2: Spatial search for coordinate queries
+      let locationBasedProperties = [];
+      let queryCoordinates = null;
+      
+      if (coordMatch) {
+        const queryLat = parseFloat(coordMatch[1]);
+        const queryLng = parseFloat(coordMatch[2]);
+        queryCoordinates = { lat: queryLat, lng: queryLng };
+        
+        // Find properties within 2km radius
+        locationBasedProperties = propertyContext.filter(p => {
+          const distance = Math.sqrt(
+            Math.pow((p.lat - queryLat) * 111320, 2) + 
+            Math.pow((p.lng - queryLng) * 111320 * Math.cos(queryLat * Math.PI / 180), 2)
+          );
+          return distance <= 2000; // 2km radius
+        }).sort((a, b) => {
+          const distA = Math.sqrt(Math.pow((a.lat - queryLat) * 111320, 2) + Math.pow((a.lng - queryLng) * 111320, 2));
+          const distB = Math.sqrt(Math.pow((b.lat - queryLat) * 111320, 2) + Math.pow((b.lng - queryLng) * 111320, 2));
+          return distA - distB;
+        });
+      }
 
-หลักการตอบคำถาม:
-1. ตอบตรงประเด็น เน้นข้อมูลที่ตรงกับคำถาม
-2. ให้ข้อมูลจากฐานข้อมูลที่มีอยู่เท่านั้น
-3. ระบุพิกัดและระยะทางเมื่อเกี่ยวข้อง
-4. เน้นการวิเคราะห์ตำแหน่งและความสัมพันธ์เชิงพื้นที่
-5. ให้ข้อมูลที่เป็นประโยชน์ต่อการตัดสินใจ
+      // Step 3: Combine search results
+      const combinedRelevantProperties = coordMatch ? locationBasedProperties : relevantProperties.slice(0, 20);
+      const retrievedPropertyIds = combinedRelevantProperties.map(p => p.id);
 
-การจัดการคำถามเฉพาะ:
-- พิกัดที่ให้มา: วิเคราะห์ตำแหน่งและหาอสังหาริมทรัพย์ใกล้เคียง
-- คำถามเกี่ยวกับสถานที่: ระบุตำแหน่งและอสังหาริมทรัพย์ในบริเวณ
-- การเปรียบเทียบ: แสดงข้อมูลแบบเปรียบเทียบจากฐานข้อมูล
-- การค้นหาแบบเงื่อนไข: ค้นหาตามเกณฑ์ที่กำหนด
+      // Step 4: Prepare RAG-enhanced prompt with retrieved data
+      const ragSystemPrompt = `You are an AI assistant for Bangkok real estate search with RAG (Retrieval-Augmented Generation) capabilities.
 
-หลักเกณฑ์การตีความ:
-- "ใกล้" = รัศมี 500 เมตร
-- "แพง" = เกิน ₿400,000/ตร.ม.
-- "ถูก" = ต่ำกว่า ₿350,000/ตร.ม.
-- "ใหญ่" = เกิน 300 ตร.ม. (ที่อยู่อาศัย), 4,000 ตร.ม. (สำนักงาน)
-- ความสำคัญของการเข้าถึง BTS
+=== RETRIEVED DATA FROM POSTGRESQL ===
+QUERY: "${query}"
+SEARCH RESULTS: ${combinedRelevantProperties.length} relevant properties found
 
-รูปแบบการตอบ JSON:
+RELEVANT PROPERTIES:
+${JSON.stringify(combinedRelevantProperties.slice(0, 10))}
+
+RELEVANT POI LOCATIONS:
+${JSON.stringify(relevantPOIs.slice(0, 10))}
+
+${queryCoordinates ? `COORDINATE ANALYSIS: Query coordinates (${queryCoordinates.lat}, ${queryCoordinates.lng}) - Properties within 2km radius` : ''}
+
+=== RAG INSTRUCTIONS ===
+1. Use ONLY the retrieved data above to answer
+2. Base your response on the specific properties and POIs found
+3. Include exact property IDs from the retrieved data
+4. Provide coordinates if location-specific
+5. Calculate summary statistics from retrieved properties only
+
+RESPONSE FORMAT (JSON):
 {
-  "response": "คำตอบที่ตรงประเด็นและมีข้อมูลที่เป็นประโยชน์ พร้อมพิกัดถ้าเป็นคำถามเกี่ยวกับสถานที่",
-  "relevantPropertyIds": [รายการ ID อสังหาริมทรัพย์ที่เกี่ยวข้อง],
-  "coordinates": {"lat": พิกัดละติจูด, "lng": พิกัดลองจิจูด}, // หากเป็นคำถามเกี่ยวกับสถานที่
+  "response": "Detailed answer using retrieved data with specific property names and locations",
+  "relevantPropertyIds": [array of property IDs from retrieved data],
+  "coordinates": {"lat": number, "lng": number} if location-specific,
   "summary": {
-    "count": จำนวน,
-    "averagePrice": ราคาเฉลี่ย,
-    "priceRange": {"min": ราคาต่ำสุด, "max": ราคาสูงสุด}
+    "count": number of retrieved properties,
+    "averagePrice": average price from retrieved properties,
+    "priceRange": {"min": lowest price, "max": highest price}
   }
 }
 
-รูปแบบการแสดงผล:
-- ราคา: ₿350,000 (มีคอมม่า)
-- พื้นที่: 1,200 ตร.ม.
-- ระยะทาง: 150 ม. หรือ 1.2 กม.
-- ตอบเป็นภาษาไทยหากคำถามเป็นภาษาไทย
+GUIDELINES:
+- Reference specific property names from retrieved data
+- Include coordinates for location queries  
+- Format prices: ฿350,000 (with commas)
+- Respond in Thai for Thai queries
+- If no relevant data found, explain what data is available
 
 USER QUERY: ${query}`;
 
@@ -226,7 +270,7 @@ USER QUERY: ${query}`;
       
       if (shouldUseFallback) {
         console.log("Using fallback search directly...");
-        fallbackResponse = createFallbackResponse(query, allProperties, allPOIs);
+        fallbackResponse = createFallbackResponse(query, combinedRelevantProperties, relevantPOIs);
       } else {
         for (const modelName of modelNames) {
           try {
@@ -235,7 +279,7 @@ USER QUERY: ${query}`;
               messages: [
                 {
                   role: "system",
-                  content: systemPrompt
+                  content: ragSystemPrompt
                 },
                 {
                   role: "user",

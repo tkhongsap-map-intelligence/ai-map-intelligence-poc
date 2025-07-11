@@ -14,6 +14,10 @@ This is a modern React-based real estate exploration application focused on Bang
 ✓ **API Optimization**: Streamlined API calls with efficient model selection and proper response parsing
 ✓ **Thai Language Integration**: All UI elements and AI responses optimized for Thai language users
 ✓ **Property Filters Removal**: Simplified interface by removing complex property filtering system from sidebar
+✓ **RAG Process Implementation**: Implemented Retrieval-Augmented Generation process with PostgreSQL search feeding Azure OpenAI
+✓ **Map Provider Switch**: Added capability to switch between OpenStreetMap and Longdo Map providers
+✓ **Coordinate Navigation**: Enhanced map navigation with precise coordinate-based search and location targeting
+✓ **Enhanced Fallback System**: Improved fallback search system for reliable operation during AI API rate limits
 
 ## User Preferences
 
@@ -48,19 +52,24 @@ Project Focus: Intelligent map with AI Q&A functionality, designed for future RA
 ## Key Components
 
 ### Interactive Map System
-- **Map Library**: Leaflet.js for interactive mapping
+- **Dual Map Providers**: Switchable between OpenStreetMap and Longdo Map providers
+- **Map Library**: Leaflet.js for OpenStreetMap integration
+- **Longdo Map Integration**: Thailand-focused mapping with iframe-based embedding
 - **Custom Markers**: Property type-specific markers with highlighting
-- **Geolocation**: Coordinate-based property positioning
-- **Navigation**: Programmatic map navigation and zoom controls
+- **Geolocation**: Coordinate-based property positioning with precise navigation
+- **Navigation**: Programmatic map navigation and zoom controls with coordinate targeting
+- **Map Provider Switch**: User-friendly interface for switching between map providers
 
-### AI-Powered Search (Intelligent Map Interface)
+### AI-Powered Search with RAG Process
 - **Azure OpenAI Integration**: Production-ready Azure OpenAI service with automatic model detection
 - **Multi-Model Fallback**: Support for gpt-4o, gpt-4o-mini, gpt-4, gpt-35-turbo, and gpt-3.5-turbo models
-- **Database-Focused AI**: AI acts as intelligent database interface for precise property queries
-- **Spatial Analysis**: Advanced coordinate-based analysis and property relationships
+- **RAG Implementation**: Retrieval-Augmented Generation process where PostgreSQL search results are fed to Azure OpenAI LLM
+- **Database-First Search**: PostgreSQL text search and spatial filtering before AI processing
+- **Intelligent Data Retrieval**: Context-aware filtering of relevant properties and POIs before AI analysis
+- **Spatial Analysis**: Advanced coordinate-based analysis and property relationships within 2km radius
 - **Factual Responses**: Emphasis on accurate, database-driven information with JSON response format
 - **Thai Language Support**: Native Thai language processing for local market with proper response formatting
-- **RAG-Ready Architecture**: Prompt design optimized for future RAG integration
+- **Fallback System**: Robust fallback search system for reliable operation during AI API rate limits
 
 ### Property Management
 - **Property Types**: Support for offices, residential, restaurants, and land deeds

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import LeafletMap from "@/components/map/LeafletMap";
+import LongdoMap from "@/components/map/LongdoMap";
 import SearchBar from "@/components/SearchBar";
 import SimpleSidebar from "@/components/SimpleSidebar";
 import PropertyModal from "@/components/PropertyModal";
 import LocationInsights from "@/components/LocationInsights";
 import AIReportCard from "@/components/AIReportCard";
 import ChatBot from "@/components/ChatBot";
+import MapProviderSwitch, { type MapProvider } from "@/components/MapProviderSwitch";
 import { Button } from "@/components/ui/button";
 import { BarChart3, Menu, X } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
@@ -16,6 +18,7 @@ export default function MapPage() {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [showInsights, setShowInsights] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
+  const [mapProvider, setMapProvider] = useState<MapProvider>("openstreetmap");
   const [aiResponse, setAIResponse] = useState<{
     query: string;
     response: string;
@@ -73,6 +76,12 @@ export default function MapPage() {
       <div className="absolute top-0 left-0 right-0 z-[1001]">
         <div className="bg-white/30 backdrop-blur-sm border-b border-white/20 px-6 py-2">
           <div className="flex items-center justify-between w-full">
+            
+            {/* Map Provider Switch */}
+            <MapProviderSwitch
+              currentProvider={mapProvider}
+              onProviderChange={setMapProvider}
+            />
             {/* Left Side - Logo and Title */}
             <div className="flex items-center space-x-4 flex-1 max-w-[60%]">
               {/* Large Map Pin Logo SVG */}
@@ -187,14 +196,24 @@ export default function MapPage() {
 
       {/* Map */}
       <div className="w-full h-full">
-        <LeafletMap
-          properties={displayProperties}
-          onPropertySelect={handlePropertySelect}
-          highlightedProperties={aiResponse?.relevantPropertyIds || []}
-          centerCoords={aiResponse?.coordinates}
-          zoomToFit={aiResponse?.relevantPropertyIds && aiResponse.relevantPropertyIds.length > 0}
-          onMapReady={setMapNavigate}
-        />
+        {mapProvider === "openstreetmap" ? (
+          <LeafletMap
+            properties={displayProperties}
+            onPropertySelect={handlePropertySelect}
+            highlightedProperties={aiResponse?.relevantPropertyIds || []}
+            centerCoords={aiResponse?.coordinates}
+            zoomToFit={aiResponse?.relevantPropertyIds && aiResponse.relevantPropertyIds.length > 0}
+            onMapReady={setMapNavigate}
+          />
+        ) : (
+          <LongdoMap
+            properties={displayProperties}
+            selectedProperty={selectedProperty}
+            onPropertySelect={handlePropertySelect}
+            center={aiResponse?.coordinates}
+            onNavigate={setMapNavigate}
+          />
+        )}
       </div>
 
 

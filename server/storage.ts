@@ -258,7 +258,8 @@ export class MemStorage implements IStorage {
       landArea: insertProperty.landArea || null,
       assessedPrice: insertProperty.assessedPrice || null,
       coordinates: insertProperty.coordinates || null,
-      yearBuilt: insertProperty.yearBuilt || null
+      yearBuilt: insertProperty.yearBuilt || null,
+      floors: insertProperty.floors || null
     };
     this.properties.set(id, property);
     return property;
