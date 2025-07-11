@@ -399,50 +399,71 @@ export class DatabaseStorage implements IStorage {
     return this.memStorage.getRecentAIQueries(limit);
   }
 
-  // POI methods - using database
+  // POI methods - using PostgreSQL database
   async getAllPOIs(): Promise<POI[]> {
-    return await db.select().from(pointsOfInterest);
+    try {
+      const pois = await db.select().from(pointsOfInterest);
+      return pois;
+    } catch (error) {
+      console.error('Error fetching POIs from database:', error);
+      return [];
+    }
   }
 
   async getPOI(id: number): Promise<POI | undefined> {
-    const [poi] = await db.select().from(pointsOfInterest).where(eq(pointsOfInterest.id, id));
-    return poi || undefined;
+    try {
+      const [poi] = await db.select().from(pointsOfInterest).where(eq(pointsOfInterest.id, id));
+      return poi || undefined;
+    } catch (error) {
+      console.error('Error fetching POI from database:', error);
+      return undefined;
+    }
   }
 
   async searchPOIs(query: string): Promise<POI[]> {
-    const searchTerm = `%${query}%`;
-    return await db.select().from(pointsOfInterest).where(
-      or(
-        like(pointsOfInterest.name, searchTerm),
-        like(pointsOfInterest.description, searchTerm),
-        like(pointsOfInterest.address, searchTerm),
-        like(pointsOfInterest.tags, searchTerm)
-      )
-    );
+    try {
+      const lowerQuery = query.toLowerCase();
+      const pois = await db.select().from(pointsOfInterest);
+      
+      return pois.filter(poi => 
+        poi.name.toLowerCase().includes(lowerQuery) ||
+        (poi.address && poi.address.toLowerCase().includes(lowerQuery)) ||
+        (poi.description && poi.description.toLowerCase().includes(lowerQuery)) ||
+        (poi.category && poi.category.toLowerCase().includes(lowerQuery)) ||
+        (poi.type && poi.type.toLowerCase().includes(lowerQuery))
+      );
+    } catch (error) {
+      console.error('Error searching POIs from database:', error);
+      return [];
+    }
   }
 
   async getPOIsByCategory(category: string): Promise<POI[]> {
-    return await db.select().from(pointsOfInterest).where(
-      or(
-        eq(pointsOfInterest.category, category),
-        like(pointsOfInterest.tags, `%${category}%`)
-      )
-    );
+    try {
+      const pois = await db.select().from(pointsOfInterest);
+      return pois.filter(poi => poi.category === category || poi.type === category);
+    } catch (error) {
+      console.error('Error fetching POIs by category from database:', error);
+      return [];
+    }
   }
 
   async getNearbyPOIs(lat: number, lng: number, radiusKm: number): Promise<POI[]> {
-    // Use Haversine formula for distance calculation
-    const pois = await db.select().from(pointsOfInterest).where(
-      sql`${pointsOfInterest.lat} IS NOT NULL AND ${pointsOfInterest.lng} IS NOT NULL`
-    );
-    
-    return pois.filter(poi => {
-      if (!poi.lat || !poi.lng) return false;
-      const poiLat = parseFloat(poi.lat);
-      const poiLng = parseFloat(poi.lng);
-      const distance = this.calculateDistance(lat, lng, poiLat, poiLng);
-      return distance <= radiusKm;
-    });
+    try {
+      const pois = await db.select().from(pointsOfInterest);
+      
+      return pois.filter(poi => {
+        const distance = this.calculateDistance(lat, lng, parseFloat(poi.lat), parseFloat(poi.lng));
+        return distance <= radiusKm;
+      }).sort((a, b) => {
+        const distA = this.calculateDistance(lat, lng, parseFloat(a.lat), parseFloat(a.lng));
+        const distB = this.calculateDistance(lat, lng, parseFloat(b.lat), parseFloat(b.lng));
+        return distA - distB;
+      });
+    } catch (error) {
+      console.error('Error fetching nearby POIs from database:', error);
+      return [];
+    }
   }
 
   private calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
