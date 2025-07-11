@@ -54,8 +54,10 @@ export default function MapPage() {
       setShowInsights(true);
     }
     
-    // Navigate to coordinates if provided
-    if (response.coordinates && mapNavigate) {
+    // Navigate to coordinates if provided and valid
+    if (response.coordinates && mapNavigate && 
+        typeof response.coordinates.lat === 'number' && 
+        typeof response.coordinates.lng === 'number') {
       mapNavigate(response.coordinates, 14);
     }
   };
@@ -248,9 +250,9 @@ export default function MapPage() {
       {showInsights && (
         <LocationInsights 
           onClose={() => setShowInsights(false)} 
-          selectedLocation={aiResponse ? {
-            lat: aiResponse.coordinates?.lat || 0,
-            lng: aiResponse.coordinates?.lng || 0,
+          selectedLocation={aiResponse && aiResponse.coordinates ? {
+            lat: aiResponse.coordinates.lat,
+            lng: aiResponse.coordinates.lng,
             query: aiResponse.query,
             response: aiResponse.response,
             relevantPropertyIds: aiResponse.relevantPropertyIds
