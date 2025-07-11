@@ -67,7 +67,7 @@ class ChatService {
       
       if (conversationId && conversationId.trim() !== "" && this.conversations.has(conversationId)) {
         conversation = this.conversations.get(conversationId)!;
-        console.log(`[ChatService] Using existing conversation: ${conversationId} with ${conversation.messages.length} messages`);
+        console.log(`[ChatService] ✅ Using existing conversation: ${conversationId} with ${conversation.messages.length} messages`);
       } else {
         // Create new conversation
         const newConversationId = this.generateConversationId();
@@ -78,7 +78,7 @@ class ChatService {
           lastUpdated: new Date()
         };
         this.conversations.set(newConversationId, conversation);
-        console.log(`[ChatService] Created new conversation: ${newConversationId} (requested: ${conversationId})`);
+        console.log(`[ChatService] 🆕 Created new conversation: ${newConversationId} (requested: ${conversationId})`);
       }
 
       // Add user message to conversation

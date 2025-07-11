@@ -246,7 +246,12 @@ ${locationContext}
         return res.status(400).json({ message: "Message is required" });
       }
 
-      const result = await chatService.createChatResponse(message, conversationId);
+      // Normalize conversationId - treat empty strings as undefined
+      const normalizedConversationId = conversationId && conversationId.trim() !== "" ? conversationId : undefined;
+      
+      console.log(`[API] Chat request - Message: "${message.substring(0, 50)}..." ConversationId: ${normalizedConversationId || 'undefined'}`);
+      
+      const result = await chatService.createChatResponse(message, normalizedConversationId);
       
       res.json({
         response: result.response,

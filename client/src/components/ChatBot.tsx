@@ -77,7 +77,7 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
         getApiUrl(API_ENDPOINTS.CHAT),
         {
           message: inputMessage,
-          conversationId: conversationId
+          conversationId: conversationId || undefined
         }
       );
 
