@@ -12,6 +12,97 @@ import { registerSimpleSearch } from "./simpleSearch";
 function createFallbackResponse(query: string, properties: any[], pois: any[]): any {
   const lowerQuery = query.toLowerCase();
   
+  // Check if query contains coordinates
+  const coordRegex = /(\d+\.?\d*),?\s*(\d+\.?\d*)/;
+  const coordMatch = query.match(coordRegex);
+  
+  if (coordMatch) {
+    const queryLat = parseFloat(coordMatch[1]);
+    const queryLng = parseFloat(coordMatch[2]);
+    
+    // Find nearby POIs within 1km
+    const nearbyPOIs = pois.filter(poi => {
+      const poiLat = parseFloat(poi.lat);
+      const poiLng = parseFloat(poi.lng);
+      
+      // Check for exact coordinate match first (within small tolerance)
+      const latDiff = Math.abs(poiLat - queryLat);
+      const lngDiff = Math.abs(poiLng - queryLng);
+      if (latDiff < 0.00001 && lngDiff < 0.00001) {
+        return true; // Exact match
+      }
+      
+      const distance = Math.sqrt(
+        Math.pow((poiLat - queryLat) * 111320, 2) + 
+        Math.pow((poiLng - queryLng) * 111320 * Math.cos(queryLat * Math.PI / 180), 2)
+      );
+      return distance <= 1000;
+    }).slice(0, 10);
+    
+    // Find nearby properties within 1km
+    const nearbyProperties = properties.filter(p => {
+      const distance = Math.sqrt(
+        Math.pow((parseFloat(p.lat) - queryLat) * 111320, 2) + 
+        Math.pow((parseFloat(p.lng) - queryLng) * 111320 * Math.cos(queryLat * Math.PI / 180), 2)
+      );
+      return distance <= 1000;
+    }).slice(0, 5);
+    
+    // Check if we have an exact coordinate match for POI
+    const exactPOIMatch = nearbyPOIs.find(poi => {
+      const poiLat = parseFloat(poi.lat);
+      const poiLng = parseFloat(poi.lng);
+      const latDiff = Math.abs(poiLat - queryLat);
+      const lngDiff = Math.abs(poiLng - queryLng);
+      return latDiff < 0.00001 && lngDiff < 0.00001;
+    });
+    
+    if (exactPOIMatch) {
+      return {
+        response: `พบสถานที่ตรงกับพิกัดที่ระบุ: ${exactPOIMatch.name} (${exactPOIMatch.type}) ที่ ${exactPOIMatch.address}`,
+        relevantPropertyIds: [],
+        coordinates: { lat: queryLat, lng: queryLng },
+        summary: {
+          count: 1,
+          location: exactPOIMatch.name,
+          type: exactPOIMatch.type,
+          address: exactPOIMatch.address
+        }
+      };
+    }
+    
+    // General area response
+    const totalNearby = nearbyProperties.length + nearbyPOIs.length;
+    let responseText = `พบข้อมูลในพื้นที่ใกล้เคียงพิกัด ${queryLat}, ${queryLng} ในรัศมี 1 กิโลเมตร:`;
+    
+    if (nearbyPOIs.length > 0) {
+      responseText += `\n\nสถานที่สำคัญ (${nearbyPOIs.length} แห่ง):`;
+      nearbyPOIs.slice(0, 5).forEach(poi => {
+        responseText += `\n- ${poi.name} (${poi.type})`;
+      });
+    }
+    
+    if (nearbyProperties.length > 0) {
+      responseText += `\n\nอสังหาริมทรัพย์ (${nearbyProperties.length} รายการ)`;
+    }
+    
+    return {
+      response: responseText,
+      relevantPropertyIds: nearbyProperties.map(p => p.id),
+      coordinates: { lat: queryLat, lng: queryLng },
+      summary: {
+        count: totalNearby,
+        pois: nearbyPOIs.length,
+        properties: nearbyProperties.length,
+        averagePrice: nearbyProperties.length > 0 ? nearbyProperties.reduce((sum, p) => sum + (p.pricePerSqm || 0), 0) / nearbyProperties.length : 0,
+        priceRange: nearbyProperties.length > 0 ? {
+          min: Math.min(...nearbyProperties.map(p => p.pricePerSqm || 0)),
+          max: Math.max(...nearbyProperties.map(p => p.pricePerSqm || 0))
+        } : { min: 0, max: 0 }
+      }
+    };
+  }
+  
   // Search for POIs first
   const matchingPOIs = pois.filter(poi => 
     poi.name.toLowerCase().includes(lowerQuery) || 
@@ -190,6 +281,7 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
 
       // Step 2: Spatial search for coordinate queries
       let locationBasedProperties = [];
+      let locationBasedPOIs = [];
       let queryCoordinates = null;
       
       if (coordMatch) {
@@ -209,10 +301,40 @@ COORDINATE ANALYSIS REQUEST for ${queryLat}, ${queryLng}:
           const distB = Math.sqrt(Math.pow((b.lat - queryLat) * 111320, 2) + Math.pow((b.lng - queryLng) * 111320, 2));
           return distA - distB;
         });
+
+        // Find POIs within 2km radius using exact coordinate matching first
+        locationBasedPOIs = allPOIs.filter(poi => {
+          const poiLat = parseFloat(poi.lat);
+          const poiLng = parseFloat(poi.lng);
+          
+          // Check for exact coordinate match first (within small tolerance)
+          const latDiff = Math.abs(poiLat - queryLat);
+          const lngDiff = Math.abs(poiLng - queryLng);
+          if (latDiff < 0.00001 && lngDiff < 0.00001) {
+            return true; // Exact match
+          }
+          
+          // Then check within 2km radius
+          const distance = Math.sqrt(
+            Math.pow((poiLat - queryLat) * 111320, 2) + 
+            Math.pow((poiLng - queryLng) * 111320 * Math.cos(queryLat * Math.PI / 180), 2)
+          );
+          return distance <= 2000;
+        }).sort((a, b) => {
+          const aLat = parseFloat(a.lat);
+          const aLng = parseFloat(a.lng);
+          const bLat = parseFloat(b.lat);
+          const bLng = parseFloat(b.lng);
+          
+          const distA = Math.sqrt(Math.pow((aLat - queryLat) * 111320, 2) + Math.pow((aLng - queryLng) * 111320, 2));
+          const distB = Math.sqrt(Math.pow((bLat - queryLat) * 111320, 2) + Math.pow((bLng - queryLng) * 111320, 2));
+          return distA - distB;
+        });
       }
 
       // Step 3: Combine search results
       const combinedRelevantProperties = coordMatch ? locationBasedProperties : relevantProperties.slice(0, 20);
+      const combinedRelevantPOIs = coordMatch ? locationBasedPOIs : relevantPOIs.slice(0, 20);
       const retrievedPropertyIds = combinedRelevantProperties.map(p => p.id);
 
       // Step 4: Prepare RAG-enhanced prompt with retrieved data
@@ -226,7 +348,7 @@ RELEVANT PROPERTIES:
 ${JSON.stringify(combinedRelevantProperties.slice(0, 10))}
 
 RELEVANT POI LOCATIONS:
-${JSON.stringify(relevantPOIs.slice(0, 10))}
+${JSON.stringify(combinedRelevantPOIs.slice(0, 10))}
 
 ${queryCoordinates ? `COORDINATE ANALYSIS: Query coordinates (${queryCoordinates.lat}, ${queryCoordinates.lng}) - Properties within 2km radius` : ''}
 
@@ -300,7 +422,7 @@ USER QUERY: ${query}`;
             // If rate limit error, create a fallback response
             if (error.status === 429) {
               console.log("Rate limit detected, creating fallback response...");
-              fallbackResponse = createFallbackResponse(query, allProperties, allPOIs);
+              fallbackResponse = createFallbackResponse(query, combinedRelevantProperties, combinedRelevantPOIs);
               break;
             }
           }
