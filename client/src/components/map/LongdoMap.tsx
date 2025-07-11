@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from "react";
-import { ExternalLink, MapPin, AlertCircle } from "lucide-react";
+import { MapPin, ExternalLink, AlertCircle } from "lucide-react";
 
 interface LongdoMapProps {
   locations?: Array<{
@@ -26,73 +26,70 @@ export default function LongdoMap({
   className = "",
   onNavigate
 }: LongdoMapProps) {
-  const [currentCenter, setCurrentCenter] = useState(center);
-  const [currentZoom, setCurrentZoom] = useState(zoom);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentCenter, setCurrentCenter] = useState(center);
+  const [currentZoom, setCurrentZoom] = useState(zoom);
+  const [mapUrl, setMapUrl] = useState<string>('');
 
-  // Function to navigate to specific coordinates
-  const navigateToCoords = (coords: { lat: number; lng: number }, newZoom?: number) => {
-    if (!coords || typeof coords.lat !== 'number' || typeof coords.lng !== 'number') {
-      console.warn('Invalid coordinates provided to navigateToCoords:', coords);
-      return;
-    }
+  // Fetch map URL from backend
+  useEffect(() => {
+    const fetchMapUrl = async () => {
+      try {
+        const params = new URLSearchParams({
+          lat: currentCenter.lat.toString(),
+          lng: currentCenter.lng.toString(),
+          zoom: currentZoom.toString()
+        });
+        
+        // Add locations if available
+        if (locations.length > 0) {
+          const locationsData = locations.slice(0, 8).map(location => ({
+            lat: location.lat,
+            lng: location.lng,
+            name: location.name
+          }));
+          params.append('locations', JSON.stringify(locationsData));
+        }
+        
+        const response = await fetch(`/api/longdo/map-url?${params.toString()}`);
+        if (response.ok) {
+          const data = await response.json();
+          setMapUrl(data.url);
+        } else {
+          throw new Error('Failed to fetch map URL');
+        }
+      } catch (err) {
+        console.error('Failed to fetch map URL:', err);
+        // Fallback to basic Longdo map
+        setMapUrl(`https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`);
+      }
+    };
     
-    setCurrentCenter(coords);
-    if (newZoom) {
-      setCurrentZoom(newZoom);
+    fetchMapUrl();
+  }, [currentCenter, currentZoom, locations]);
+
+  // Navigation function
+  const navigateToCoords = (coords: { lat: number; lng: number }, newZoom?: number) => {
+    if (coords.lat && coords.lng) {
+      setCurrentCenter(coords);
+      if (newZoom) {
+        setCurrentZoom(newZoom);
+      }
+      console.log('Navigated to coordinates:', coords);
+    } else {
+      console.warn('Invalid coordinates provided to navigateToCoords:', coords);
     }
   };
 
-  // Pass navigation function to parent
+  // Expose navigation function to parent
   useEffect(() => {
     if (onNavigate) {
       onNavigate(navigateToCoords);
     }
   }, [onNavigate]);
 
-  // Generate map URL using backend API
-  const mapUrl = useMemo(() => {
-    const params = new URLSearchParams({
-      lat: currentCenter.lat.toString(),
-      lng: currentCenter.lng.toString(),
-      zoom: currentZoom.toString()
-    });
-    
-    // Add locations if available
-    if (locations.length > 0) {
-      const locationsData = locations.slice(0, 8).map(location => ({
-        lat: location.lat,
-        lng: location.lng,
-        name: location.name
-      }));
-      params.append('locations', JSON.stringify(locationsData));
-    }
-    
-    return `/api/longdo/map-url?${params.toString()}`;
-  }, [currentCenter, currentZoom, locations]);
-
-  // Fetch actual map URL from backend
-  const [actualMapUrl, setActualMapUrl] = useState<string>('');
-  
-  useEffect(() => {
-    const fetchMapUrl = async () => {
-      try {
-        const response = await fetch(mapUrl);
-        const data = await response.json();
-        setActualMapUrl(data.url);
-      } catch (error) {
-        console.error('Failed to fetch map URL:', error);
-        // Fallback to basic Longdo map
-        setActualMapUrl(`https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`);
-      }
-    };
-    
-    fetchMapUrl();
-  }, [mapUrl, currentCenter, currentZoom]);
-
   const handleOpenInLongdo = () => {
-    // Open in Longdo Map with current coordinates
     const url = `https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`;
     window.open(url, '_blank');
   };
@@ -131,23 +128,25 @@ export default function LongdoMap({
         )}
 
         {/* Longdo Map Iframe */}
-        <iframe
-          src={actualMapUrl || `https://map.longdo.com/?lat=${currentCenter.lat}&lon=${currentCenter.lng}&zoom=${currentZoom}`}
-          className="w-full h-full border-0"
-          title="Longdo Map"
-          style={{ minHeight: '400px' }}
-          onLoad={() => {
-            console.log('Map loaded successfully');
-            setIsLoading(false);
-          }}
-          onError={() => {
-            console.error('Failed to load map');
-            setError('Failed to load map');
-            setIsLoading(false);
-          }}
-          allow="geolocation"
-          sandbox="allow-same-origin allow-scripts allow-forms"
-        />
+        {mapUrl && (
+          <iframe
+            src={mapUrl}
+            className="w-full h-full border-0"
+            title="Longdo Map"
+            style={{ minHeight: '400px' }}
+            onLoad={() => {
+              console.log('Map loaded successfully');
+              setIsLoading(false);
+            }}
+            onError={() => {
+              console.error('Failed to load map');
+              setError('Failed to load map');
+              setIsLoading(false);
+            }}
+            allow="geolocation"
+            sandbox="allow-same-origin allow-scripts allow-forms"
+          />
+        )}
       </div>
 
       {/* Map Controls */}
@@ -161,8 +160,6 @@ export default function LongdoMap({
           <span className="hidden sm:inline">Open in Longdo</span>
         </button>
       </div>
-
-
     </div>
   );
 }

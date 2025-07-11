@@ -501,6 +501,17 @@ USER QUERY: ${query}`;
     }
   });
 
+  // Longdo Map API key endpoint (for frontend script loading)
+  app.get("/api/longdo/api-key", async (req, res) => {
+    try {
+      const apiKey = process.env.LONGDO_API_KEY || 'demo';
+      res.json({ key: apiKey });
+    } catch (error) {
+      console.error("Longdo API key error:", error);
+      res.status(500).json({ error: "Failed to get API key" });
+    }
+  });
+
   // POI API endpoints
   app.get("/api/pois", async (req, res) => {
     try {
