@@ -73,14 +73,21 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
     setIsLoading(true);
 
     try {
+      const requestData = {
+        message: inputMessage.trim(),
+        conversation_id: conversationId || undefined,
+        previous_response_id: lastResponseId || undefined
+      };
+
+      console.log('Sending chat request:', requestData);
+      
+      const chatUrl = getApiUrl(API_ENDPOINTS.CHAT);
+      console.log('Chat URL:', chatUrl);
+      
       const response = await apiRequest(
         "POST",
-        getApiUrl(API_ENDPOINTS.CHAT),
-        {
-          message: inputMessage,
-          conversation_id: conversationId || undefined,
-          previous_response_id: lastResponseId || undefined
-        }
+        chatUrl,
+        requestData
       );
 
       if (response.ok) {

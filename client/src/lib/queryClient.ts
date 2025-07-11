@@ -10,13 +10,18 @@ async function throwIfResNotOk(res: Response) {
 export async function apiRequest(
   method: string,
   url: string,
-  data?: unknown | undefined,
+  data?: unknown,
 ): Promise<Response> {
-  const res = await fetch(url, {
+  const requestOptions: RequestInit = {
     method,
     headers: { "Content-Type": "application/json" },
-    body: data ? JSON.stringify(data) : undefined,
-  });
+  };
+
+  if (data !== undefined && data !== null) {
+    requestOptions.body = JSON.stringify(data);
+  }
+
+  const res = await fetch(url, requestOptions);
 
   await throwIfResNotOk(res);
   return res;
