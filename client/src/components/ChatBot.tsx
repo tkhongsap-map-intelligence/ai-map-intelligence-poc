@@ -107,6 +107,17 @@ export default function ChatBot({ className = "" }: ChatBotProps) {
       }
     } catch (error) {
       console.error("Chat error:", error);
+      
+      // Add error message to chat
+      const errorMessage: Message = {
+        id: (Date.now() + 2).toString(),
+        text: "ขออภัยครับ เกิดข้อผิดพลาดในการสื่อสาร กรุณาลองใหม่อีกครั้ง",
+        isUser: false,
+        timestamp: new Date()
+      };
+      
+      setMessages(prev => [...prev, errorMessage]);
+      
       toast({
         title: "Error",
         description: "Failed to send message. Please try again.",
