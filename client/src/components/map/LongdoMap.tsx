@@ -32,6 +32,11 @@ export default function LongdoMap({
 
   // Function to navigate to specific coordinates
   const navigateToCoords = (coords: { lat: number; lng: number }, newZoom?: number) => {
+    if (!coords || typeof coords.lat !== 'number' || typeof coords.lng !== 'number') {
+      console.warn('Invalid coordinates provided to navigateToCoords:', coords);
+      return;
+    }
+    
     setCurrentCenter(coords);
     if (newZoom) {
       setCurrentZoom(newZoom);
@@ -55,8 +60,8 @@ export default function LongdoMap({
   const generateLongdoMapUrl = (coords: { lat: number; lng: number }, zoomLevel: number) => {
     const baseUrl = "https://map.longdo.com/";
     const params = new URLSearchParams({
-      lat: coords.lat.toString(),
-      lon: coords.lng.toString(),
+      lat: coords?.lat?.toString() || "13.7563",
+      lon: coords?.lng?.toString() || "100.5018",
       zoom: zoomLevel.toString(),
       layer: "T"
     });
@@ -76,15 +81,21 @@ export default function LongdoMap({
     if (onPropertySelect) {
       onPropertySelect(property);
     }
-    navigateToCoords({ lat: parseFloat(property.lat), lng: parseFloat(property.lng) }, 16);
+    
+    const lat = parseFloat(property.lat);
+    const lng = parseFloat(property.lng);
+    
+    if (!isNaN(lat) && !isNaN(lng)) {
+      navigateToCoords({ lat, lng }, 16);
+    }
   };
 
   const handleOpenInLongdo = () => {
-    const url = generateLongdoMapUrl(currentCenter, currentZoom);
+    const url = generateLongdoMapUrl(currentCenter || { lat: 13.7563, lng: 100.5018 }, currentZoom);
     window.open(url, '_blank');
   };
 
-  const mapUrl = generateLongdoMapUrl(currentCenter, currentZoom);
+  const mapUrl = generateLongdoMapUrl(currentCenter || { lat: 13.7563, lng: 100.5018 }, currentZoom);
 
   return (
     <div className={`relative w-full h-full ${className}`}>

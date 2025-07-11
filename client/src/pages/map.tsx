@@ -210,7 +210,7 @@ export default function MapPage() {
             properties={displayProperties}
             selectedProperty={selectedProperty}
             onPropertySelect={handlePropertySelect}
-            center={aiResponse?.coordinates}
+            center={aiResponse?.coordinates || { lat: 13.7563, lng: 100.5018 }}
             onNavigate={setMapNavigate}
           />
         )}
